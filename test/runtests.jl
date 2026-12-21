@@ -1,0 +1,75 @@
+using Test
+using Printf
+using RadauHP
+
+# Include all 21 official GPOPS examples
+const EXAMPLE_FILES = [
+    ("brachistochrone",          "brachistochrone.jl",          :Brachistochrone),
+    ("brysonDenham",             "bryson_denham.jl",            :BrysonDenham),
+    ("brysonMaxrange",           "bryson_maxrange.jl",          :BrysonMaxrange),
+    ("brysonMinimumClimb",       "bryson_minimum_climb.jl",     :BrysonMinimumClimb),
+    ("catalystMixing",           "catalyst_mixing.jl",          :CatalystMixing),
+    ("chemicalProcess",          "chemical_process.jl",         :ChemicalProcess),
+    ("dynamicSoaring",           "dynamic_soaring.jl",          :DynamicSoaring),
+    ("goddardRocket",            "goddard_rocket.jl",           :GoddardRocket),
+    ("hohmannTransfer",          "hohmann_transfer.jl",         :HohmannTransfer),
+    ("hyperSensitive",           "hyper_sensitive.jl",          :HyperSensitive),
+    ("infHorizon",               "inf_horizon.jl",              :InfHorizon),
+    ("launch",                   "launch.jl",                   :Launch),
+    ("leeBioreactor",            "lee_bioreactor.jl",           :LeeBioreactor),
+    ("linearTangentSteering",    "linear_tangent_steering.jl",  :LinearTangentSteering),
+    ("minimumClimb",             "minimum_climb.jl",            :MinimumClimb),
+    ("moonLander",               "moonlander.jl",               :MoonLander),
+    ("orbitRaisingMaxRadius",    "orbit_raising_max_radius.jl", :OrbitRaisingMaxRadius),
+    ("orbitRaisingMinTime",      "orbit_raising_min_time.jl",   :OrbitRaisingMinTime),
+    ("rlvEntry",                 "rlv_entry.jl",                :RlvEntry),
+    ("robotArm",                 "robot_arm.jl",                :RobotArm),
+    ("tumorAntiAngiogenesis",    "tumor_anti_angiogenesis.jl",  :TumorAntiAngiogenesis),
+    ("darbySmoothAnalytic",      "darby_smooth_analytic.jl",    :DarbySmoothAnalytic),
+    ("dubinsMotivating",         "dubins_motivating.jl",        :DubinsMotivating),
+    ("rlvEntryHeating",          "rlv_entry_heating.jl",        :RlvEntryHeating),
+    ("freeFlyingRobot",          "free_flying_robot.jl",        :FreeFlyingRobot),
+    ("tuberculosisModel",        "tuberculosis_model.jl",       :TuberculosisModel),
+]
+
+for (_, fname, _) in EXAMPLE_FILES
+    include(joinpath(@__DIR__, "..", "examples", fname))
+end
+
+@testset "RadauHP solver core — all registered examples" begin
+    @testset "Core LGR Quadrature & Spectral Differentiation" begin
+        x, w = RadauHP.LGR.get_lgr(5)
+        @test isapprox(x, [-1.0, -0.7204802713, -0.1671808647, 0.4463139727, 0.8857916078]; atol=1e-9)
+        @test isapprox(sum(w), 2.0; atol=1e-14)
+        tau, _ = RadauHP.LGR.get_lgr(8)
+        xx = [tau; 1.0]
+        D = RadauHP.LGR.colloc_d(xx)
+        for k in 1:6
+            @test maximum(abs.(D * (xx .^ k) .- k .* (xx[1:end-1] .^ (k - 1)))) < 1e-12
+        end
+    end
+
+    println("\n==============================================================================================")
+    @printf("%-24s | %6s | %6s | %10s | %16s | %12s | %6s\n",
+            "GPOPS Example", "Phases", "States", "Status", "Optimal Cost J*", "Max Defect", "Time")
+    println("----------------------------------------------------------------------------------------------")
+
+    for (key, _, modsym) in EXAMPLE_FILES
+        @testset "$key" begin
+            mod = getfield(Main, modsym)
+            prob = mod.build()
+            t_start = time()
+            res = solve(prob; tol=1e-7, max_iter=500, max_mesh_iter=1)
+            elapsed = time() - t_start
+            np = length(prob.limits)
+            ns = sum(size(L.state_min, 1) for L in prob.limits)
+            @printf("%-24s | %6d | %6d | %10s | %16.8f | %12.3e | %5.2fs\n",
+                    key, np, ns, string(res.status), res.cost, res.nlp.constraint_violation, elapsed)
+            flush(stdout)
+            @test res.status == :optimal
+            @test isfinite(res.cost)
+            @test res.nlp.constraint_violation < 1e-3
+        end
+    end
+    println("==============================================================================================\n")
+end

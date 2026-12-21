@@ -1,0 +1,12 @@
+# Julia
+Manifest.toml
+*.jl.cov
+*.jl.mem
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Logs
+*.log
