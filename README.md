@@ -132,6 +132,10 @@ julia --project=. bench/compare_mesh_methods.jl  # mesh_methods.md
 Benchmark problems are from Betts (2009), Bryson & Ho (1975), Ledzewicz & Schättler
 (2008), Jung, Lenhart & Feng (2002) and others; each `examples/*.jl` cites its source.
 
+## AI contribution disclosure
+
+Portions of the source code, examples, tests, benchmarks, and documentation were developed with generative AI assistance. The maintainer has reviewed the project and takes responsibility for its contents.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
