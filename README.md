@@ -4,7 +4,8 @@
 
 [![Julia](https://img.shields.io/badge/Julia-1.10%2B-9558B2?logo=julia)](https://julialang.org/)
 [![JuMP + Ipopt](https://img.shields.io/badge/NLP-JuMP%20%2B%20Ipopt-0284c7)](https://jump.dev/)
-[![Tests](https://img.shields.io/badge/tests-86%20assertions%2C%2026%20examples-059669)](test/runtests.jl)
+[![CI](https://github.com/cporoske/RadauHP.jl/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/cporoske/RadauHP.jl/actions/workflows/ci.yml)
+[![Coverage Status](https://coveralls.io/repos/github/cporoske/RadauHP.jl/badge.svg?branch=main)](https://coveralls.io/github/cporoske/RadauHP.jl?branch=main)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 RadauHP solves multiple-phase optimal control problems by direct collocation at
