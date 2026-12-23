@@ -6,6 +6,8 @@ run hp-adaptive mesh refinement with warm-starting, and recover PMP costates & H
 """
 module Solver
 
+import CommonSolve: solve
+
 using ..Problem: OCPProblem, PhaseGuess
 using ..Sizes: PhaseSizes, get_sizes
 using ..Bounds: NLPBounds, get_bounds
@@ -53,6 +55,7 @@ end
                 max_mesh_iter=nothing, initial_nodes=nothing, warm_start=nothing)
 
 Solve the optimal control problem `prob` with hp-adaptive mesh refinement.
+This method extends `CommonSolve.solve`.
 """
 function solve(prob::OCPProblem; tol::Float64=1e-8, max_iter::Int=3000,
                verbose::Bool=false, max_mesh_iter::Union{Nothing,Int}=nothing,

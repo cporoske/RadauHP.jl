@@ -7,7 +7,9 @@ on:
 
 permissions:
   actions: write
+  checks: write
   contents: read
+  statuses: write
 
 jobs:
   test:
@@ -15,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
         julia-version: ['1.10', '1']
         include:
           - os: ubuntu-latest
@@ -30,5 +32,17 @@ jobs:
       - uses: julia-actions/cache@v2
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
+        with:
+          coverage: ${{ matrix.os == 'ubuntu-latest' && matrix.julia-version == '1' }}
+      - name: Process coverage report
+        if: matrix.os == 'ubuntu-latest' && matrix.julia-version == '1'
+        uses: julia-actions/julia-processcoverage@v1
+      - name: Upload coverage to Coveralls
+        if: matrix.os == 'ubuntu-latest' && matrix.julia-version == '1'
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          files: lcov.info
+          format: lcov
       - name: Smoke-run an example
         run: julia --project=. examples/moonlander.jl

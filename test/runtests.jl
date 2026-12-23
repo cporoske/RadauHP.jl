@@ -1,6 +1,7 @@
 using Test
 using Printf
 using RadauHP
+using CommonSolve: CommonSolve
 
 # Include all 21 official GPOPS examples
 const EXAMPLE_FILES = [
@@ -38,6 +39,8 @@ end
 
 @testset "RadauHP solver core — all registered examples" begin
     @testset "Core LGR Quadrature & Spectral Differentiation" begin
+        @test RadauHP.solve === CommonSolve.solve
+        @test hasmethod(CommonSolve.solve, Tuple{OCPProblem})
         x, w = RadauHP.LGR.get_lgr(5)
         @test isapprox(x, [-1.0, -0.7204802713, -0.1671808647, 0.4463139727, 0.8857916078]; atol=1e-9)
         @test isapprox(sum(w), 2.0; atol=1e-14)
