@@ -56,6 +56,8 @@ two-row `guess` is enough; it is interpolated onto the collocation points.
   parameters, integral constraints.
 - **Automatic scaling** of variables and constraint rows from bounds and from the
   guess-trajectory Jacobian norm (needed for badly scaled DAEs).
+- **CommonSolve integration**: `solve` extends `CommonSolve.solve`, so RadauHP can be
+  loaded alongside other optimal-control solvers without an ambiguous `solve`.
 - **Costate recovery** via the transformed adjoint system; the Hamiltonian is
   available at every node for optimality checks.
 - **Seven interchangeable mesh-refinement strategies**, selected by
