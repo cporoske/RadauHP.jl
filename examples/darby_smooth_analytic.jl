@@ -39,7 +39,7 @@ function exact_solution(t_vec::AbstractVector{Float64})
         xt = v[1]; lxt = v[2]
         y_ex[k]   = xt^2
         u_ex[k]   = -lxt
-        lam_ex[k] = -lxt / (2.0 * xt)
+        lam_ex[k] = lxt / (2.0 * xt)
     end
     vf = exp(A * tf_fixed) * [x0, lx0]
     # Exact optimal cost J* = -0.5 * (x(tf)*λ_x(tf) - x(0)*λ_x(0))

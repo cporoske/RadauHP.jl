@@ -6,32 +6,32 @@
 
 | # | Example | File | Phases | States | Controls | Path/Event | Status | J* | hp accuracy (K/N) | Max defect | Time (fixed / hp) | Reference |
 |---:|---|---|---:|---:|---:|---:|---|---:|---|---:|---:|---|
-| 1 | `brachistochrone` | [`examples/brachistochrone.jl`](../examples/brachistochrone.jl) | 1 | 3 | 1 | 0 / 0 | `optimal` | `0.81646990` | ✅ 6.5e-13 (1/20) | `4.86e-13` | `51.5 / 106.4 ms | analytic tf* = 0.81646990 |
-| 2 | `brysonDenham` | [`examples/bryson_denham.jl`](../examples/bryson_denham.jl) | 1 | 3 | 1 | 0 / 0 | `optimal` | `3.99999964` | ✅ 5.8e-10 (6/24) | `2.21e-11` | `28.7 / 359.3 ms | analytic J* = 4.0 (l = 1/9) |
-| 3 | `brysonMaxrange` | [`examples/bryson_maxrange.jl`](../examples/bryson_maxrange.jl) | 1 | 3 | 2 | 1 / 0 | `optimal` | `-1.71231488` | ✅ 2.4e-09 (5/35) | `1.09e-14` | `24.5 / 57.4 ms | Bryson & Ho (1975) J* = -1.71231 |
-| 4 | `brysonMinimumClimb` | [`examples/bryson_minimum_climb.jl`](../examples/bryson_minimum_climb.jl) | 1 | 4 | 1 | 0 / 0 | `optimal` | `146.49259716` | ✅≈ 8.8e-09 (46/247) | `8.42e-09` | `216.0 / 27110.3 ms | Betts (2001) tf* ≈ 146.5 s |
-| 5 | `catalystMixing` | [`examples/catalyst_mixing.jl`](../examples/catalyst_mixing.jl) | 1 | 2 | 1 | 0 / 0 | `optimal` | `-0.04806107` | — singular arc | `7.50e-06` | `48.0 / 17473.5 ms | literature J* ≈ -0.04805 |
-| 6 | `chemicalProcess` | [`examples/chemical_process.jl`](../examples/chemical_process.jl) | 1 | 2 | 1 | 0 / 0 | `optimal` | `0.27395204` | ✅ 4.9e-11 (1/20) | `1.60e-14` | `14.1 / 18.8 ms | Kokotovic (1999) J* = 0.27394 |
-| 7 | `dynamicSoaring` | [`examples/dynamic_soaring.jl`](../examples/dynamic_soaring.jl) | 1 | 6 | 2 | 1 / 3 | `optimal` | `0.44609511` | ✅≈ 5.8e-08 (35/207) | `7.23e-08` | `131.2 / 8172.7 ms | Zhao (2004) J* ≈ 0.432–0.446 |
-| 8 | `goddardRocket` | [`examples/goddard_rocket.jl`](../examples/goddard_rocket.jl) | 3 | 9 | 3 | 1 / 1 | `optimal` | `-18550.87186382` | ✅ 2.9e-13 (1/20) | `5.44e-09` | `78.4 / 91.1 ms | Bryson & Ho (1975) hf* ≈ 18550.9 ft |
-| 9 | `hohmannTransfer` | [`examples/hohmann_transfer.jl`](../examples/hohmann_transfer.jl) | 1 | 6 | 0 | 0 / 6 | `optimal` | `6692.96098038` | ✅ 6.8e-15 (1/20) | `1.36e-07` | `196.3 / 194.7 ms | analytic Δv₁² + Δv₂² = 6692.96 |
-| 10 | `hyperSensitive` | [`examples/hyper_sensitive.jl`](../examples/hyper_sensitive.jl) | 1 | 1 | 1 | 0 / 0 | `optimal` | `1.33080683` | ✅ 6.8e-09 (56/266) | `9.41e-11` | `18.4 / 368.6 ms | Rao & Mease (2000) boundary-layer benchmark |
-| 11 | `infHorizon` | [`examples/inf_horizon.jl`](../examples/inf_horizon.jl) | 1 | 1 | 1 | 0 / 0 | `failed` | `0.57995820` | — estimator singular | `6.26e-01` | `11.6 / 1449.0 ms | Garg et al. (2011) analytic J* = 0.580025 |
-| 12 | `launch` | [`examples/launch.jl`](../examples/launch.jl) | 4 | 28 | 12 | 4 / 5 | `optimal` | `-0.02497798` | ✅ 5.3e-09 (3/18) | `6.58e-15` | `737.3 / 1321.7 ms | ACM TOMS (2010) mf* = 7529.71 kg |
-| 13 | `leeBioreactor` | [`examples/lee_bioreactor.jl`](../examples/lee_bioreactor.jl) | 1 | 9 | 2 | 0 / 0 | `optimal` | `-6.15031325` | ⚠ 1.4e-07 (29/182) | `1.49e-11` | `366.3 / 46572.1 ms | Lee & Ramirez J* ≈ -6.15 |
-| 14 | `linearTangentSteering` | [`examples/linear_tangent_steering.jl`](../examples/linear_tangent_steering.jl) | 1 | 4 | 2 | 1 / 0 | `optimal` | `0.55457088` | ✅ 1.6e-09 (1/20) | `2.31e-13` | `108.4 / 35.4 ms | analytic tf* = 0.554571 |
-| 15 | `minimumClimb` | [`examples/minimum_climb.jl`](../examples/minimum_climb.jl) | 1 | 3 | 1 | 0 / 0 | `optimal` | `171.07139376` | ✅≈ 9.1e-09 (42/234) | `6.36e-08` | `110.7 / 12920.2 ms | Rao (1996) tf* ≈ 171.0 s |
-| 16 | `moonLander` | [`examples/moonlander.jl`](../examples/moonlander.jl) | 1 | 2 | 1 | 0 / 0 | `optimal` | `8.78310154` | ✅≈ 3.8e-09 (14/56) | `2.29e-10` | `11.2 / 164.5 ms | analytic bang-bang J* = 8.78310 |
-| 17 | `orbitRaisingMaxRadius` | [`examples/orbit_raising_max_radius.jl`](../examples/orbit_raising_max_radius.jl) | 1 | 4 | 2 | 1 / 2 | `optimal` | `-1.52527770` | ✅ 9.9e-09 (10/59) | `1.85e-13` | `74.8 / 417.9 ms | Bryson & Ho (1975) rf* = 1.5254 |
-| 18 | `orbitRaisingMinTime` | [`examples/orbit_raising_min_time.jl`](../examples/orbit_raising_min_time.jl) | 1 | 4 | 2 | 1 / 0 | `optimal` | `3.24806973` | ✅ 9.3e-09 (10/59) | `8.00e-14` | `565.2 / 1338.2 ms | Bryson & Ho (1975) tf* = 3.2478 |
-| 19 | `rlvEntry` | [`examples/rlv_entry.jl`](../examples/rlv_entry.jl) | 1 | 6 | 2 | 0 / 0 | `optimal` | `-0.59627639` | ✅ 8.9e-09 (32/212) | `4.86e-06` | `271.3 / 6918.6 ms | Betts (2001) max latitude 34.14° |
-| 20 | `robotArm` | [`examples/robot_arm.jl`](../examples/robot_arm.jl) | 1 | 6 | 3 | 0 / 0 | `optimal` | `9.14092828` | ✅≈ 9.1e-08 (32/159) | `2.88e-12` | `21.6 / 2771.3 ms | Dolan & Moré COPS tf* ≈ 9.14–9.25 |
-| 21 | `tumorAntiAngiogenesis` | [`examples/tumor_anti_angiogenesis.jl`](../examples/tumor_anti_angiogenesis.jl) | 1 | 3 | 1 | 0 / 0 | `optimal` | `7571.67006707` | ✅≈ 5.7e-09 (22/123) | `9.07e-09` | `34.3 / 1955.2 ms | Ledzewicz & Schättler (2008) |
-| 22 | `darbySmoothAnalytic` | [`examples/darby_smooth_analytic.jl`](../examples/darby_smooth_analytic.jl) | 1 | 1 | 1 | 0 / 0 | `optimal` | `2.61792610` | ✅ 2.0e-09 (6/48) | `2.68e-13` | `13.5 / 46.4 ms | analytic J* = 2.61792610 |
-| 23 | `dubinsMotivating` | [`examples/dubins_motivating.jl`](../examples/dubins_motivating.jl) | 1 | 3 | 1 | 0 / 0 | `optimal` | `6.28318524` | ✅ 1.9e-11 (10/70) | `8.44e-14` | `16.5 / 92.7 ms | analytic tf* = 2π |
-| 24 | `rlvEntryHeating` | [`examples/rlv_entry_heating.jl`](../examples/rlv_entry_heating.jl) | 1 | 6 | 2 | 1 / 0 | `optimal` | `-0.55951867` | ✅ 7.1e-09 (26/170) | `3.35e-06` | `234.5 / 5042.0 ms | active heating arc, q ≤ 70 |
-| 25 | `freeFlyingRobot` | [`examples/free_flying_robot.jl`](../examples/free_flying_robot.jl) | 1 | 6 | 4 | 2 / 0 | `optimal` | `7.91014456` | ✅≈ 8.1e-08 (103/461) | `3.49e-10` | `70.5 / 11064.3 ms | Sakawa (1999) / GPOPS-II J* ≈ 7.9102 |
-| 26 | `tuberculosisModel` | [`examples/tuberculosis_model.jl`](../examples/tuberculosis_model.jl) | 1 | 6 | 2 | 1 / 0 | `optimal` | `5152.07312188` | ✅ 9.4e-09 (16/112) | `3.01e-09` | `265.0 / 6568.1 ms | Jung, Lenhart & Feng (2002) |
+| 1 | `brachistochrone` | [`examples/brachistochrone.jl`](../examples/brachistochrone.jl) | 1 | 3 | 1 | 0 / 0 | `optimal` | `0.81646990` | ✅ 6.5e-13 (1/20) | `4.85e-13` | `13.8 / 57.9 ms | analytic tf* = 0.81646990 |
+| 2 | `brysonDenham` | [`examples/bryson_denham.jl`](../examples/bryson_denham.jl) | 1 | 3 | 1 | 0 / 0 | `optimal` | `3.99999964` | ✅ 5.8e-10 (6/24) | `2.21e-11` | `13.1 / 162.0 ms | analytic J* = 4.0 (l = 1/9) |
+| 3 | `brysonMaxrange` | [`examples/bryson_maxrange.jl`](../examples/bryson_maxrange.jl) | 1 | 3 | 2 | 1 / 0 | `optimal` | `-1.71231488` | ✅ 2.4e-09 (5/35) | `2.58e-14` | `32.1 / 25.7 ms | Bryson & Ho (1975) J* = -1.71231 |
+| 4 | `brysonMinimumClimb` | [`examples/bryson_minimum_climb.jl`](../examples/bryson_minimum_climb.jl) | 1 | 4 | 1 | 0 / 0 | `optimal` | `146.49259716` | ✅≈ 8.8e-09 (46/247) | `1.23e-08` | `39.9 / 5670.3 ms | Betts (2001) tf* ≈ 146.5 s |
+| 5 | `catalystMixing` | [`examples/catalyst_mixing.jl`](../examples/catalyst_mixing.jl) | 1 | 2 | 1 | 0 / 0 | `optimal` | `-0.04806105` | — singular arc | `1.15e-06` | `24.2 / 7565.4 ms | literature J* ≈ -0.04805 |
+| 6 | `chemicalProcess` | [`examples/chemical_process.jl`](../examples/chemical_process.jl) | 1 | 2 | 1 | 0 / 0 | `optimal` | `0.27395204` | ✅ 4.9e-11 (1/20) | `5.33e-15` | `6.7 / 7.2 ms | Kokotovic (1999) J* = 0.27394 |
+| 7 | `dynamicSoaring` | [`examples/dynamic_soaring.jl`](../examples/dynamic_soaring.jl) | 1 | 6 | 2 | 1 / 3 | `optimal` | `0.44609511` | ✅≈ 5.8e-08 (35/207) | `7.22e-08` | `52.1 / 3021.1 ms | Zhao (2004) J* ≈ 0.432–0.446 |
+| 8 | `goddardRocket` | [`examples/goddard_rocket.jl`](../examples/goddard_rocket.jl) | 3 | 9 | 3 | 1 / 1 | `optimal` | `-18550.87186382` | ✅ 2.9e-13 (1/20) | `5.21e-09` | `89.0 / 38.8 ms | Bryson & Ho (1975) hf* ≈ 18550.9 ft |
+| 9 | `hohmannTransfer` | [`examples/hohmann_transfer.jl`](../examples/hohmann_transfer.jl) | 1 | 6 | 0 | 0 / 6 | `optimal` | `6692.96098038` | ✅ 7.0e-15 (1/20) | `8.30e-08` | `85.8 / 86.2 ms | analytic Δv₁² + Δv₂² = 6692.96 |
+| 10 | `hyperSensitive` | [`examples/hyper_sensitive.jl`](../examples/hyper_sensitive.jl) | 1 | 1 | 1 | 0 / 0 | `optimal` | `1.33080683` | ✅ 6.8e-09 (56/266) | `5.64e-11` | `8.4 / 110.2 ms | Rao & Mease (2000) boundary-layer benchmark |
+| 11 | `infHorizon` | [`examples/inf_horizon.jl`](../examples/inf_horizon.jl) | 1 | 1 | 1 | 0 / 0 | `failed` | `0.57995820` | — estimator singular | `6.26e-01` | `5.8 / 544.5 ms | Garg et al. (2011) analytic J* = 0.580025 |
+| 12 | `launch` | [`examples/launch.jl`](../examples/launch.jl) | 4 | 28 | 12 | 4 / 5 | `optimal` | `-0.02497798` | ✅ 5.3e-09 (3/18) | `9.44e-15` | `273.9 / 447.4 ms | ACM TOMS (2010) mf* = 7529.71 kg |
+| 13 | `leeBioreactor` | [`examples/lee_bioreactor.jl`](../examples/lee_bioreactor.jl) | 1 | 9 | 2 | 0 / 0 | `optimal` | `-6.15031325` | ⚠ 1.4e-07 (29/182) | `1.98e-11` | `151.4 / 21354.3 ms | Lee & Ramirez J* ≈ -6.15 |
+| 14 | `linearTangentSteering` | [`examples/linear_tangent_steering.jl`](../examples/linear_tangent_steering.jl) | 1 | 4 | 2 | 1 / 0 | `optimal` | `0.55457088` | ✅ 1.6e-09 (1/20) | `2.01e-13` | `15.6 / 15.9 ms | analytic tf* = 0.554571 |
+| 15 | `minimumClimb` | [`examples/minimum_climb.jl`](../examples/minimum_climb.jl) | 1 | 3 | 1 | 0 / 0 | `optimal` | `171.07139376` | ✅≈ 9.1e-09 (42/234) | `6.36e-08` | `28.7 / 3554.0 ms | Rao (1996) tf* ≈ 171.0 s |
+| 16 | `moonLander` | [`examples/moonlander.jl`](../examples/moonlander.jl) | 1 | 2 | 1 | 0 / 0 | `optimal` | `8.78310154` | ✅≈ 3.8e-09 (14/56) | `2.30e-10` | `6.7 / 305.4 ms | analytic bang-bang J* = 8.78310 |
+| 17 | `orbitRaisingMaxRadius` | [`examples/orbit_raising_max_radius.jl`](../examples/orbit_raising_max_radius.jl) | 1 | 4 | 2 | 1 / 2 | `optimal` | `-1.52527770` | ✅ 9.9e-09 (10/59) | `1.40e-13` | `36.6 / 219.0 ms | Bryson & Ho (1975) rf* = 1.5254 |
+| 18 | `orbitRaisingMinTime` | [`examples/orbit_raising_min_time.jl`](../examples/orbit_raising_min_time.jl) | 1 | 4 | 2 | 1 / 0 | `optimal` | `3.24806973` | ✅ 9.3e-09 (10/59) | `8.08e-14` | `223.4 / 561.4 ms | Bryson & Ho (1975) tf* = 3.2478 |
+| 19 | `rlvEntry` | [`examples/rlv_entry.jl`](../examples/rlv_entry.jl) | 1 | 6 | 2 | 0 / 0 | `optimal` | `-0.59627639` | ✅ 8.9e-09 (32/212) | `3.39e-06` | `112.2 / 2603.0 ms | Betts (2001) max latitude 34.14° |
+| 20 | `robotArm` | [`examples/robot_arm.jl`](../examples/robot_arm.jl) | 1 | 6 | 3 | 0 / 0 | `optimal` | `9.14092828` | ✅≈ 9.1e-08 (32/159) | `3.21e-12` | `8.9 / 1034.4 ms | Dolan & Moré COPS tf* ≈ 9.14–9.25 |
+| 21 | `tumorAntiAngiogenesis` | [`examples/tumor_anti_angiogenesis.jl`](../examples/tumor_anti_angiogenesis.jl) | 1 | 3 | 1 | 0 / 0 | `optimal` | `7571.67006707` | ✅≈ 5.7e-09 (22/123) | `4.53e-08` | `17.8 / 753.9 ms | Ledzewicz & Schättler (2008) |
+| 22 | `darbySmoothAnalytic` | [`examples/darby_smooth_analytic.jl`](../examples/darby_smooth_analytic.jl) | 1 | 1 | 1 | 0 / 0 | `optimal` | `2.61792610` | ✅ 2.0e-09 (6/48) | `2.68e-13` | `6.2 / 21.6 ms | analytic J* = 2.61792610 |
+| 23 | `dubinsMotivating` | [`examples/dubins_motivating.jl`](../examples/dubins_motivating.jl) | 1 | 3 | 1 | 0 / 0 | `optimal` | `6.28318524` | ✅ 1.9e-11 (10/70) | `1.07e-13` | `7.7 / 38.5 ms | analytic tf* = 2π |
+| 24 | `rlvEntryHeating` | [`examples/rlv_entry_heating.jl`](../examples/rlv_entry_heating.jl) | 1 | 6 | 2 | 1 / 0 | `optimal` | `-0.55951867` | ✅ 7.1e-09 (26/170) | `4.09e-06` | `83.3 / 2014.7 ms | active heating arc, q ≤ 70 |
+| 25 | `freeFlyingRobot` | [`examples/free_flying_robot.jl`](../examples/free_flying_robot.jl) | 1 | 6 | 4 | 2 / 0 | `optimal` | `7.91014456` | ✅≈ 8.1e-08 (103/461) | `3.50e-10` | `31.2 / 5061.0 ms | Sakawa (1999) / GPOPS-II J* ≈ 7.9102 |
+| 26 | `tuberculosisModel` | [`examples/tuberculosis_model.jl`](../examples/tuberculosis_model.jl) | 1 | 6 | 2 | 1 / 0 | `optimal` | `5152.07312188` | ✅ 9.4e-09 (16/112) | `3.49e-09` | `101.5 / 3732.5 ms | Jung, Lenhart & Feng (2002) |
 
 > **hp accuracy column.** `✅ err (K/N)` — final-mesh maximum relative state error and intervals/collocation points after reaching the tolerance. `✅≈` — error at or below `1e-7`, i.e. practical accuracy, but the strict `1e-8` threshold was not crossed within the iteration budget. `— singular arc` — the Hamiltonian is linear in the control (\( \partial^2 H/\partial u^2 \equiv 0 \)) and the trajectory contains a singular arc that direct collocation can only approximate by chattering; see Section 3.1. `— estimator singular` — the objective has long converged but the error estimate is inflated by a coordinate-map singularity (e.g. infinite-horizon \(\tau\to1\), \(dt/d\tau\to\infty\)); see Section 3.2. Counts: 1 singular arc, 1 estimator singular.
 
@@ -44,12 +44,12 @@
 - **Source**: [`examples/brachistochrone.jl`](../examples/brachistochrone.jl) (run: `julia --project=. examples/brachistochrone.jl`)
 - **Size**: `1` phase(s) | `3` states | `1` controls | `0` parameters | `0` path | `0` event constraints
 - **Reference**: analytic tf* = 0.81646990
-- **Result**: status `optimal` | **J* = 0.8164698962** | max collocation defect `4.863e-13`
+- **Result**: status `optimal` | **J* = 0.8164698962** | max collocation defect `4.854e-13`
 - **Horizon**: `t0 = 0.0000` → `tf = 0.816470`
 - **First phase, x(t0)**: `[0.0, 0.0, 0.0]`
 - **Last phase, x(tf)**: `[2.0, -2.0, 6.32456]`
-- **First phase, λ(tf)**: `[0.14771, -0.05641, -0.0]` | interior Hamiltonian drift: `4.168e-09`
-- **Timings (JIT-warm)**: transcription `0.378 ms` | DAE eval `2.50 μs` | single-mesh solve `51.52 ms` | hp solve `106.38 ms`
+- **First phase, λ(tf)**: `[-0.14771, 0.05641, 0.0]` | interior Hamiltonian drift: `4.168e-09`
+- **Timings (JIT-warm)**: transcription `0.150 ms` | DAE eval `1.12 μs` | single-mesh solve `13.75 ms` | hp solve `57.86 ms`
 - **Mesh history**:
   - Mesh #1: orders `[20]` → `J = 0.81646990`, `maxerr = 6.527e-13`, `optimal`
 
@@ -58,12 +58,12 @@
 - **Source**: [`examples/bryson_denham.jl`](../examples/bryson_denham.jl) (run: `julia --project=. examples/bryson_denham.jl`)
 - **Size**: `1` phase(s) | `3` states | `1` controls | `0` parameters | `0` path | `0` event constraints
 - **Reference**: analytic J* = 4.0 (l = 1/9)
-- **Result**: status `optimal` | **J* = 3.9999996401** | max collocation defect `2.207e-11`
+- **Result**: status `optimal` | **J* = 3.9999996401** | max collocation defect `2.206e-11`
 - **Horizon**: `t0 = 0.0000` → `tf = 1.000000`
 - **First phase, x(t0)**: `[0.0, 1.0, 0.0]`
 - **Last phase, x(tf)**: `[0.0, -1.0, 4.0]`
-- **First phase, λ(tf)**: `[17.99993, -5.99999, -1.0]` | interior Hamiltonian drift: `2.289e-05`
-- **Timings (JIT-warm)**: transcription `0.063 ms` | DAE eval `1.84 μs` | single-mesh solve `28.70 ms` | hp solve `359.35 ms`
+- **First phase, λ(tf)**: `[-17.99993, 5.99999, 1.0]` | interior Hamiltonian drift: `2.289e-05`
+- **Timings (JIT-warm)**: transcription `0.031 ms` | DAE eval `0.76 μs` | single-mesh solve `13.10 ms` | hp solve `162.02 ms`
 - **Mesh history**:
   - Mesh #1: orders `[20]` → `J = 3.99768183`, `maxerr = 2.382e-04`, `optimal`
   - Mesh #2: orders `[24]` → `J = 3.99999964`, `maxerr = 5.785e-10`, `optimal`
@@ -73,12 +73,12 @@
 - **Source**: [`examples/bryson_maxrange.jl`](../examples/bryson_maxrange.jl) (run: `julia --project=. examples/bryson_maxrange.jl`)
 - **Size**: `1` phase(s) | `3` states | `2` controls | `0` parameters | `1` path | `0` event constraints
 - **Reference**: Bryson & Ho (1975) J* = -1.71231
-- **Result**: status `optimal` | **J* = -1.7123148751** | max collocation defect `1.088e-14`
+- **Result**: status `optimal` | **J* = -1.7123148751** | max collocation defect `2.576e-14`
 - **Horizon**: `t0 = 0.0000` → `tf = 2.000000`
 - **First phase, x(t0)**: `[0.0, 0.0, 0.0]`
 - **Last phase, x(tf)**: `[1.71231, 0.1, 1.34082]`
-- **First phase, λ(tf)**: `[1.0, 0.89802, -0.0]` | interior Hamiltonian drift: `2.133e-07`
-- **Timings (JIT-warm)**: transcription `0.028 ms` | DAE eval `2.20 μs` | single-mesh solve `24.52 ms` | hp solve `57.42 ms`
+- **First phase, λ(tf)**: `[-1.0, -0.89802, 0.0]` | interior Hamiltonian drift: `2.133e-07`
+- **Timings (JIT-warm)**: transcription `0.014 ms` | DAE eval `0.94 μs` | single-mesh solve `32.13 ms` | hp solve `25.70 ms`
 - **Mesh history**:
   - Mesh #1: orders `[10]` → `J = -1.71231488`, `maxerr = 1.948e-05`, `optimal`
   - Mesh #2: orders `[20]` → `J = -1.71231489`, `maxerr = 1.320e-05`, `optimal`
@@ -89,12 +89,12 @@
 - **Source**: [`examples/bryson_minimum_climb.jl`](../examples/bryson_minimum_climb.jl) (run: `julia --project=. examples/bryson_minimum_climb.jl`)
 - **Size**: `1` phase(s) | `4` states | `1` controls | `0` parameters | `0` path | `0` event constraints
 - **Reference**: Betts (2001) tf* ≈ 146.5 s
-- **Result**: status `optimal` | **J* = 146.4925971613** | max collocation defect `8.422e-09`
+- **Result**: status `optimal` | **J* = 146.4925971613** | max collocation defect `1.226e-08`
 - **Horizon**: `t0 = 0.0000` → `tf = 146.492597`
 - **First phase, x(t0)**: `[0.0, 129.314, 0.0, 19050.864]`
 - **Last phase, x(tf)**: `[19994.88, 295.092, 0.0, 17776.67498]`
-- **First phase, λ(tf)**: `[0.00642, 0.05727, -11.58601, -0.0]` | interior Hamiltonian drift: `3.150e-05`
-- **Timings (JIT-warm)**: transcription `0.052 ms` | DAE eval `6.26 μs` | single-mesh solve `216.03 ms` | hp solve `27110.29 ms`
+- **First phase, λ(tf)**: `[-0.00642, -0.05727, 11.58601, 0.0]` | interior Hamiltonian drift: `3.150e-05`
+- **Timings (JIT-warm)**: transcription `0.025 ms` | DAE eval `3.64 μs` | single-mesh solve `39.90 ms` | hp solve `5670.29 ms`
 - **Mesh history**:
   - Mesh #1: orders `[20]` → `J = 146.46444232`, `maxerr = 2.699e-03`, `optimal`
   - Mesh #2: orders `[32]` → `J = 146.49204239`, `maxerr = 1.146e-03`, `optimal`
@@ -113,13 +113,13 @@
 - **Source**: [`examples/catalyst_mixing.jl`](../examples/catalyst_mixing.jl) (run: `julia --project=. examples/catalyst_mixing.jl`)
 - **Size**: `1` phase(s) | `2` states | `1` controls | `0` parameters | `0` path | `0` event constraints
 - **Reference**: literature J* ≈ -0.04805
-- **⚠ Singular arc**: the Hamiltonian is linear in the control (\( \partial^2 H/\partial u^2 \equiv 0 \)); the switching function \(\Phi=\lambda\cdot g_1\) vanishes identically over part of the trajectory and the PMP does not determine \(u\) there. Direct collocation can only approximate the arc with chattering bang-bang control, so hp refinement keeps subdividing (final K=379, N=1783) without reaching the tolerance (maxerr = 2.0e-07). J remains a usable reference; the mesh-accuracy column does not.
-- **Result**: status `optimal` | **J* = -0.0480610665** | max collocation defect `7.500e-06`
+- **⚠ Singular arc**: the Hamiltonian is linear in the control (\( \partial^2 H/\partial u^2 \equiv 0 \)); the switching function \(\Phi=\lambda\cdot g_1\) vanishes identically over part of the trajectory and the PMP does not determine \(u\) there. Direct collocation can only approximate the arc with chattering bang-bang control, so hp refinement keeps subdividing (final K=379, N=1786) without reaching the tolerance (maxerr = 2.0e-07). J remains a usable reference; the mesh-accuracy column does not.
+- **Result**: status `optimal` | **J* = -0.0480610536** | max collocation defect `1.148e-06`
 - **Horizon**: `t0 = 0.0000` → `tf = 1.000000`
 - **First phase, x(t0)**: `[1.0, 0.0]`
 - **Last phase, x(tf)**: `[0.9, 0.05194]`
-- **First phase, λ(tf)**: `[-1.0, -1.0]` | interior Hamiltonian drift: `1.916e-04`
-- **Timings (JIT-warm)**: transcription `0.056 ms` | DAE eval `1.86 μs` | single-mesh solve `48.05 ms` | hp solve `17473.48 ms`
+- **First phase, λ(tf)**: `[1.0, 1.0]` | interior Hamiltonian drift: `1.913e-04`
+- **Timings (JIT-warm)**: transcription `0.025 ms` | DAE eval `0.87 μs` | single-mesh solve `24.24 ms` | hp solve `7565.36 ms`
 - **Mesh history**:
   - Mesh #1: orders `[20]` → `J = -0.04855081`, `maxerr = 3.835e-03`, `optimal`
   - Mesh #2: orders `[32]` → `J = -0.04849973`, `maxerr = 8.535e-04`, `optimal`
@@ -128,20 +128,20 @@
   - Mesh #5: orders `[270]` → `J = -0.04808932`, `maxerr = 1.407e-05`, `optimal`
   - Mesh #6: orders `[500]` → `J = -0.04807784`, `maxerr = 9.173e-06`, `optimal`
   - Mesh #7: orders `[732]` → `J = -0.04807037`, `maxerr = 1.774e-06`, `optimal`
-  - Mesh #8: orders `[1238]` → `J = -0.04806415`, `maxerr = 9.903e-07`, `optimal`
-  - Mesh #9: orders `[1783]` → `J = -0.04806107`, `maxerr = 1.956e-07`, `optimal`
+  - Mesh #8: orders `[1238]` → `J = -0.04806417`, `maxerr = 9.903e-07`, `optimal`
+  - Mesh #9: orders `[1786]` → `J = -0.04806105`, `maxerr = 1.956e-07`, `optimal`
 
 ### 6. `chemicalProcess` — Chemical process (singularly perturbed)
 
 - **Source**: [`examples/chemical_process.jl`](../examples/chemical_process.jl) (run: `julia --project=. examples/chemical_process.jl`)
 - **Size**: `1` phase(s) | `2` states | `1` controls | `0` parameters | `0` path | `0` event constraints
 - **Reference**: Kokotovic (1999) J* = 0.27394
-- **Result**: status `optimal` | **J* = 0.2739520428** | max collocation defect `1.599e-14`
+- **Result**: status `optimal` | **J* = 0.2739520428** | max collocation defect `5.329e-15`
 - **Horizon**: `t0 = 0.0000` → `tf = 1.000000`
 - **First phase, x(t0)**: `[0.70711, 0.0]`
 - **Last phase, x(tf)**: `[0.5, 0.0]`
-- **First phase, λ(tf)**: `[-1.2356, 0.045]` | interior Hamiltonian drift: `9.192e-01`
-- **Timings (JIT-warm)**: transcription `0.055 ms` | DAE eval `1.85 μs` | single-mesh solve `14.13 ms` | hp solve `18.76 ms`
+- **First phase, λ(tf)**: `[1.2356, -0.045]` | interior Hamiltonian drift: `1.390e-09`
+- **Timings (JIT-warm)**: transcription `0.039 ms` | DAE eval `0.86 μs` | single-mesh solve `6.66 ms` | hp solve `7.24 ms`
 - **Mesh history**:
   - Mesh #1: orders `[20]` → `J = 0.27395204`, `maxerr = 4.946e-11`, `optimal`
 
@@ -150,12 +150,12 @@
 - **Source**: [`examples/dynamic_soaring.jl`](../examples/dynamic_soaring.jl) (run: `julia --project=. examples/dynamic_soaring.jl`)
 - **Size**: `1` phase(s) | `6` states | `2` controls | `1` parameters | `1` path | `3` event constraints
 - **Reference**: Zhao (2004) J* ≈ 0.432–0.446
-- **Result**: status `optimal` | **J* = 0.4460951108** | max collocation defect `7.225e-08`
+- **Result**: status `optimal` | **J* = 0.4460951108** | max collocation defect `7.224e-08`
 - **Horizon**: `t0 = 0.0000` → `tf = 23.990673`
 - **First phase, x(t0)**: `[0.0, 0.0, 0.0, 221.84515, 0.00036, -0.21876]`
 - **Last phase, x(tf)**: `[0.0, 0.0, 0.0, 221.84515, 0.00036, -6.50194]`
-- **First phase, λ(tf)**: `[-5.0e-5, -7.0e-5, -0.00513, 0.01031, 0.0905, -0.09396]` | interior Hamiltonian drift: `3.603e-03`
-- **Timings (JIT-warm)**: transcription `0.080 ms` | DAE eval `5.29 μs` | single-mesh solve `131.15 ms` | hp solve `8172.73 ms`
+- **First phase, λ(tf)**: `[5.0e-5, 7.0e-5, 0.00513, -0.01031, -0.0905, 0.09396]` | interior Hamiltonian drift: `3.603e-03`
+- **Timings (JIT-warm)**: transcription `0.046 ms` | DAE eval `2.29 μs` | single-mesh solve `52.14 ms` | hp solve `3021.08 ms`
 - **Mesh history**:
   - Mesh #1: orders `[20]` → `J = 0.44629859`, `maxerr = 5.171e-03`, `optimal`
   - Mesh #2: orders `[32]` → `J = 0.44447860`, `maxerr = 1.277e-02`, `optimal`
@@ -174,40 +174,40 @@
 - **Source**: [`examples/goddard_rocket.jl`](../examples/goddard_rocket.jl) (run: `julia --project=. examples/goddard_rocket.jl`)
 - **Size**: `3` phase(s) | `9` states | `3` controls | `0` parameters | `1` path | `1` event constraints
 - **Reference**: Bryson & Ho (1975) hf* ≈ 18550.9 ft
-- **Result**: status `optimal` | **J* = -18550.8718638235** | max collocation defect `5.440e-09`
+- **Result**: status `optimal` | **J* = -18550.8718638235** | max collocation defect `5.207e-09`
 - **Horizon**: `t0 = 0.0000` → `tf = 42.887892`
 - **First phase, x(t0)**: `[0.0, 0.0, 3.0]`
 - **Last phase, x(tf)**: `[18550.87186, 0.00063, 1.0]`
-- **First phase, λ(tf)**: `[1.18829, 17.4954, 20940.07289]` | interior Hamiltonian drift: `1.349e-07`
-- **Timings (JIT-warm)**: transcription `0.144 ms` | DAE eval `2.22 μs` | single-mesh solve `78.38 ms` | hp solve `91.09 ms`
+- **First phase, λ(tf)**: `[-1.18829, -17.4954, -20940.07289]` | interior Hamiltonian drift: `1.349e-07`
+- **Timings (JIT-warm)**: transcription `0.067 ms` | DAE eval `1.07 μs` | single-mesh solve `89.00 ms` | hp solve `38.77 ms`
 - **Mesh history**:
-  - Mesh #1: orders `[20, 20, 20]` → `J = -18550.87186382`, `maxerr = 2.945e-13`, `optimal`
+  - Mesh #1: orders `[20, 20, 20]` → `J = -18550.87186382`, `maxerr = 2.932e-13`, `optimal`
 
 ### 9. `hohmannTransfer` — Hohmann transfer in Cartesian coordinates
 
 - **Source**: [`examples/hohmann_transfer.jl`](../examples/hohmann_transfer.jl) (run: `julia --project=. examples/hohmann_transfer.jl`)
 - **Size**: `1` phase(s) | `6` states | `0` controls | `6` parameters | `0` path | `6` event constraints
 - **Reference**: analytic Δv₁² + Δv₂² = 6692.96
-- **Result**: status `optimal` | **J* = 6692.9609803840** | max collocation defect `1.356e-07`
+- **Result**: status `optimal` | **J* = 6692.9609803842** | max collocation defect `8.302e-08`
 - **Horizon**: `t0 = -0.0000` → `tf = 2715.594970`
 - **First phase, x(t0)**: `[6.57814506778e6, -1.0e-5, 0.0, 0.0, 7842.31763, 0.0]`
-- **Last phase, x(tf)**: `[-6.778145e6, -0.0006, 0.0, 0.0, -7610.91759, 0.0]`
-- **First phase, λ(tf)**: `[-0.13064, -0.0, 0.0, 0.0, -115.26362, 0.0]` | interior Hamiltonian drift: `8.533e-10`
-- **Timings (JIT-warm)**: transcription `0.082 ms` | DAE eval `2.95 μs` | single-mesh solve `196.30 ms` | hp solve `194.70 ms`
+- **Last phase, x(tf)**: `[-6.778145e6, -0.0004, 0.0, 0.0, -7610.91759, 0.0]`
+- **First phase, λ(tf)**: `[0.13064, 0.0, 0.0, -0.0, 115.26362, 0.0]` | interior Hamiltonian drift: `8.531e-10`
+- **Timings (JIT-warm)**: transcription `0.031 ms` | DAE eval `2.32 μs` | single-mesh solve `85.80 ms` | hp solve `86.25 ms`
 - **Mesh history**:
-  - Mesh #1: orders `[20]` → `J = 6692.96098038`, `maxerr = 6.842e-15`, `optimal`
+  - Mesh #1: orders `[20]` → `J = 6692.96098038`, `maxerr = 6.957e-15`, `optimal`
 
 ### 10. `hyperSensitive` — Hyper-sensitive (take-off / cruise / landing)
 
 - **Source**: [`examples/hyper_sensitive.jl`](../examples/hyper_sensitive.jl) (run: `julia --project=. examples/hyper_sensitive.jl`)
 - **Size**: `1` phase(s) | `1` states | `1` controls | `0` parameters | `0` path | `0` event constraints
 - **Reference**: Rao & Mease (2000) boundary-layer benchmark
-- **Result**: status `optimal` | **J* = 1.3308068289** | max collocation defect `9.413e-11`
+- **Result**: status `optimal` | **J* = 1.3308068289** | max collocation defect `5.639e-11`
 - **Horizon**: `t0 = 0.0000` → `tf = 5000.000000`
 - **First phase, x(t0)**: `[1.5]`
 - **Last phase, x(tf)**: `[1.0]`
-- **First phase, λ(tf)**: `[2.41421]` | interior Hamiltonian drift: `6.541e+00`
-- **Timings (JIT-warm)**: transcription `0.067 ms` | DAE eval `1.80 μs` | single-mesh solve `18.37 ms` | hp solve `368.57 ms`
+- **First phase, λ(tf)**: `[-2.41421]` | interior Hamiltonian drift: `4.810e-06`
+- **Timings (JIT-warm)**: transcription `0.025 ms` | DAE eval `0.80 μs` | single-mesh solve `8.38 ms` | hp solve `110.16 ms`
 - **Mesh history**:
   - Mesh #1: orders `[34]` → `J = 3.32732550`, `maxerr = 4.044e-01`, `optimal`
   - Mesh #2: orders `[138]` → `J = 1.11731957`, `maxerr = 2.504e-01`, `optimal`
@@ -228,8 +228,8 @@
 - **Horizon**: `t0 = -1.0000` → `tf = 1.000000`
 - **First phase, x(t0)**: `[2.0]`
 - **Last phase, x(tf)**: `[1.00199]`
-- **First phase, λ(tf)**: `[0.0]` | interior Hamiltonian drift: `1.640e+00`
-- **Timings (JIT-warm)**: transcription `0.034 ms` | DAE eval `1.67 μs` | single-mesh solve `11.61 ms` | hp solve `1448.99 ms`
+- **First phase, λ(tf)**: `[-0.0]` | interior Hamiltonian drift: `4.290e-04`
+- **Timings (JIT-warm)**: transcription `0.014 ms` | DAE eval `0.81 μs` | single-mesh solve `5.83 ms` | hp solve `544.51 ms`
 - **Mesh history**:
   - Mesh #1: orders `[10]` → `J = 0.57993719`, `maxerr = 8.749e-02`, `optimal`
   - Mesh #2: orders `[36]` → `J = 0.57995809`, `maxerr = 3.174e-04`, `optimal`
@@ -248,12 +248,12 @@
 - **Source**: [`examples/launch.jl`](../examples/launch.jl) (run: `julia --project=. examples/launch.jl`)
 - **Size**: `4` phase(s) | `28` states | `12` controls | `0` parameters | `4` path | `5` event constraints
 - **Reference**: ACM TOMS (2010) mf* = 7529.71 kg
-- **Result**: status `optimal` | **J* = -0.0249779810** | max collocation defect `6.578e-15`
+- **Result**: status `optimal` | **J* = -0.0249779810** | max collocation defect `9.437e-15`
 - **Horizon**: `t0 = 0.0000` → `tf = 1.145421`
 - **First phase, x(t0)**: `[0.87882, 0.0, 0.47716, 0.0, 0.0517, 0.0, 1.0]`
 - **Last phase, x(tf)**: `[0.61744, 0.75553, 0.33381, -0.79344, 0.92786, -0.43256, 0.02498]`
-- **First phase, λ(tf)**: `[0.37551, 0.00672, 0.20372, 0.03163, 0.04917, 0.01707, 0.15738]` | interior Hamiltonian drift: `1.000e-07`
-- **Timings (JIT-warm)**: transcription `0.079 ms` | DAE eval `4.54 μs` | single-mesh solve `737.34 ms` | hp solve `1321.69 ms`
+- **First phase, λ(tf)**: `[-0.37551, -0.00672, -0.20372, -0.03163, -0.04917, -0.01707, -0.15738]` | interior Hamiltonian drift: `1.000e-07`
+- **Timings (JIT-warm)**: transcription `0.039 ms` | DAE eval `2.02 μs` | single-mesh solve `273.92 ms` | hp solve `447.44 ms`
 - **Mesh history**:
   - Mesh #1: orders `[8, 8, 8, 8]` → `J = -0.02497798`, `maxerr = 1.103e-06`, `optimal`
   - Mesh #2: orders `[12, 8, 9, 11]` → `J = -0.02497798`, `maxerr = 3.712e-07`, `optimal`
@@ -264,12 +264,12 @@
 - **Source**: [`examples/lee_bioreactor.jl`](../examples/lee_bioreactor.jl) (run: `julia --project=. examples/lee_bioreactor.jl`)
 - **Size**: `1` phase(s) | `9` states | `2` controls | `0` parameters | `0` path | `0` event constraints
 - **Reference**: Lee & Ramirez J* ≈ -6.15
-- **Result**: status `optimal` | **J* = -6.1503132532** | max collocation defect `1.491e-11`
+- **Result**: status `optimal` | **J* = -6.1503132532** | max collocation defect `1.978e-11`
 - **Horizon**: `t0 = 0.0000` → `tf = 10.000000`
 - **First phase, x(t0)**: `[1.0, 0.1, 40.0, 0.0, 0.0, 1.0, 0.0, 0.00204, -0.0]`
 - **Last phase, x(tf)**: `[4.24938, 6.30666, 39.08714, 1.44757, 1.37893, 0.71356, 0.28644, 0.93566, 0.99999]`
-- **First phase, λ(tf)**: `[1.44757, -0.0, -0.0, 4.24938, 0.0, 0.0, 0.0, -0.0, -0.0]` | interior Hamiltonian drift: `4.271e-03`
-- **Timings (JIT-warm)**: transcription `0.069 ms` | DAE eval `4.44 μs` | single-mesh solve `366.34 ms` | hp solve `46572.12 ms`
+- **First phase, λ(tf)**: `[-1.44757, 0.0, 0.0, -4.24938, -0.0, -0.0, -0.0, 0.0, 0.0]` | interior Hamiltonian drift: `2.696e-05`
+- **Timings (JIT-warm)**: transcription `0.027 ms` | DAE eval `1.79 μs` | single-mesh solve `151.44 ms` | hp solve `21354.35 ms`
 - **Mesh history**:
   - Mesh #1: orders `[20]` → `J = -6.16743957`, `maxerr = 1.008e-01`, `optimal`
   - Mesh #2: orders `[40]` → `J = -6.14752548`, `maxerr = 5.746e-04`, `optimal`
@@ -288,12 +288,12 @@
 - **Source**: [`examples/linear_tangent_steering.jl`](../examples/linear_tangent_steering.jl) (run: `julia --project=. examples/linear_tangent_steering.jl`)
 - **Size**: `1` phase(s) | `4` states | `2` controls | `0` parameters | `1` path | `0` event constraints
 - **Reference**: analytic tf* = 0.554571
-- **Result**: status `optimal` | **J* = 0.5545708783** | max collocation defect `2.309e-13`
+- **Result**: status `optimal` | **J* = 0.5545708783** | max collocation defect `2.007e-13`
 - **Horizon**: `t0 = 0.0000` → `tf = 0.554571`
 - **First phase, x(t0)**: `[0.0, 0.0, 0.0, 0.0]`
 - **Last phase, x(tf)**: `[12.47784, 5.0, 45.0, 0.0]`
-- **First phase, λ(tf)**: `[-0.0, 0.02941, 0.00579, -0.00815]` | interior Hamiltonian drift: `4.013e-08`
-- **Timings (JIT-warm)**: transcription `0.052 ms` | DAE eval `2.81 μs` | single-mesh solve `108.44 ms` | hp solve `35.37 ms`
+- **First phase, λ(tf)**: `[0.0, -0.02941, -0.00579, 0.00815]` | interior Hamiltonian drift: `4.013e-08`
+- **Timings (JIT-warm)**: transcription `0.026 ms` | DAE eval `1.01 μs` | single-mesh solve `15.56 ms` | hp solve `15.88 ms`
 - **Mesh history**:
   - Mesh #1: orders `[20]` → `J = 0.55457088`, `maxerr = 1.554e-09`, `optimal`
 
@@ -302,12 +302,12 @@
 - **Source**: [`examples/minimum_climb.jl`](../examples/minimum_climb.jl) (run: `julia --project=. examples/minimum_climb.jl`)
 - **Size**: `1` phase(s) | `3` states | `1` controls | `0` parameters | `0` path | `0` event constraints
 - **Reference**: Rao (1996) tf* ≈ 171.0 s
-- **Result**: status `optimal` | **J* = 171.0713937597** | max collocation defect `6.357e-08`
+- **Result**: status `optimal` | **J* = 171.0713937597** | max collocation defect `6.358e-08`
 - **Horizon**: `t0 = 0.0000` → `tf = 171.071394`
 - **First phase, x(t0)**: `[0.0, 129.31445, 0.0]`
 - **Last phase, x(tf)**: `[19994.88, 295.09151, 0.0]`
-- **First phase, λ(tf)**: `[0.01166, 0.29783, -10.37159]` | interior Hamiltonian drift: `4.849e-05`
-- **Timings (JIT-warm)**: transcription `0.073 ms` | DAE eval `5.07 μs` | single-mesh solve `110.70 ms` | hp solve `12920.22 ms`
+- **First phase, λ(tf)**: `[-0.01166, -0.29783, 10.37159]` | interior Hamiltonian drift: `4.849e-05`
+- **Timings (JIT-warm)**: transcription `0.025 ms` | DAE eval `2.14 μs` | single-mesh solve `28.68 ms` | hp solve `3553.96 ms`
 - **Mesh history**:
   - Mesh #1: orders `[20]` → `J = 170.92781836`, `maxerr = 7.525e-03`, `optimal`
   - Mesh #2: orders `[32]` → `J = 171.22689331`, `maxerr = 6.499e-03`, `optimal`
@@ -326,12 +326,12 @@
 - **Source**: [`examples/moonlander.jl`](../examples/moonlander.jl) (run: `julia --project=. examples/moonlander.jl`)
 - **Size**: `1` phase(s) | `2` states | `1` controls | `0` parameters | `0` path | `0` event constraints
 - **Reference**: analytic bang-bang J* = 8.78310
-- **Result**: status `optimal` | **J* = 8.7831015384** | max collocation defect `2.293e-10`
+- **Result**: status `optimal` | **J* = 8.7831015384** | max collocation defect `2.298e-10`
 - **Horizon**: `t0 = 0.0000` → `tf = 4.239438`
 - **First phase, x(t0)**: `[10.0, -2.0]`
 - **Last phase, x(tf)**: `[0.0, 0.0]`
-- **First phase, λ(tf)**: `[-0.39035, 2.14291]` | interior Hamiltonian drift: `6.000e+00`
-- **Timings (JIT-warm)**: transcription `28.623 ms` | DAE eval `1.76 μs` | single-mesh solve `11.21 ms` | hp solve `164.49 ms`
+- **First phase, λ(tf)**: `[0.39035, -2.14291]` | interior Hamiltonian drift: `9.344e-04`
+- **Timings (JIT-warm)**: transcription `0.027 ms` | DAE eval `0.79 μs` | single-mesh solve `6.66 ms` | hp solve `305.45 ms`
 - **Mesh history**:
   - Mesh #1: orders `[20]` → `J = 8.78815280`, `maxerr = 3.889e-05`, `optimal`
   - Mesh #2: orders `[20]` → `J = 8.79339384`, `maxerr = 1.660e-04`, `optimal`
@@ -350,12 +350,12 @@
 - **Source**: [`examples/orbit_raising_max_radius.jl`](../examples/orbit_raising_max_radius.jl) (run: `julia --project=. examples/orbit_raising_max_radius.jl`)
 - **Size**: `1` phase(s) | `4` states | `2` controls | `1` parameters | `1` path | `2` event constraints
 - **Reference**: Bryson & Ho (1975) rf* = 1.5254
-- **Result**: status `optimal` | **J* = -1.5252777014** | max collocation defect `1.850e-13`
+- **Result**: status `optimal` | **J* = -1.5252777014** | max collocation defect `1.398e-13`
 - **Horizon**: `t0 = 0.0000` → `tf = 3.320000`
 - **First phase, x(t0)**: `[1.0, 0.0, 0.0, 1.0]`
 - **Last phase, x(tf)**: `[1.52528, 2.48923, 0.0, 0.8097]`
-- **First phase, λ(tf)**: `[1.33561, 0.0, -1.42467, 1.26439]` | interior Hamiltonian drift: `4.224e-02`
-- **Timings (JIT-warm)**: transcription `0.054 ms` | DAE eval `2.45 μs` | single-mesh solve `74.84 ms` | hp solve `417.92 ms`
+- **First phase, λ(tf)**: `[-1.33561, -0.0, 1.42467, -1.26439]` | interior Hamiltonian drift: `4.224e-02`
+- **Timings (JIT-warm)**: transcription `0.030 ms` | DAE eval `1.31 μs` | single-mesh solve `36.63 ms` | hp solve `218.98 ms`
 - **Mesh history**:
   - Mesh #1: orders `[20]` → `J = -1.52472621`, `maxerr = 4.516e-05`, `optimal`
   - Mesh #2: orders `[20]` → `J = -1.52465519`, `maxerr = 1.996e-04`, `optimal`
@@ -370,14 +370,14 @@
 - **Source**: [`examples/orbit_raising_min_time.jl`](../examples/orbit_raising_min_time.jl) (run: `julia --project=. examples/orbit_raising_min_time.jl`)
 - **Size**: `1` phase(s) | `4` states | `2` controls | `0` parameters | `1` path | `0` event constraints
 - **Reference**: Bryson & Ho (1975) tf* = 3.2478
-- **Result**: status `optimal` | **J* = 3.2480697254** | max collocation defect `8.005e-14`
+- **Result**: status `optimal` | **J* = 3.2480697254** | max collocation defect `8.082e-14`
 - **Horizon**: `t0 = 0.0000` → `tf = 3.248070`
 - **First phase, x(t0)**: `[1.0, 0.0, 1.0, 1.0]`
 - **Last phase, x(tf)**: `[1.5, 0.0, 0.8165, 0.75672]`
-- **First phase, λ(tf)**: `[3.85966, -4.02237, 3.58169, 0.0]` | interior Hamiltonian drift: `3.983e-06`
-- **Timings (JIT-warm)**: transcription `0.066 ms` | DAE eval `2.48 μs` | single-mesh solve `565.16 ms` | hp solve `1338.25 ms`
+- **First phase, λ(tf)**: `[-3.85966, 4.02237, -3.58169, -0.0]` | interior Hamiltonian drift: `3.983e-06`
+- **Timings (JIT-warm)**: transcription `0.026 ms` | DAE eval `1.17 μs` | single-mesh solve `223.43 ms` | hp solve `561.39 ms`
 - **Mesh history**:
-  - Mesh #1: orders `[20]` → `J = 3.24952646`, `maxerr = 4.449e-05`, `optimal`
+  - Mesh #1: orders `[20]` → `J = 3.25154577`, `maxerr = 6.027e-05`, `optimal`
   - Mesh #2: orders `[20]` → `J = 3.24972177`, `maxerr = 1.947e-04`, `optimal`
   - Mesh #3: orders `[36]` → `J = 3.24799777`, `maxerr = 5.367e-06`, `optimal`
   - Mesh #4: orders `[44]` → `J = 3.24807113`, `maxerr = 3.865e-06`, `optimal`
@@ -390,12 +390,12 @@
 - **Source**: [`examples/rlv_entry.jl`](../examples/rlv_entry.jl) (run: `julia --project=. examples/rlv_entry.jl`)
 - **Size**: `1` phase(s) | `6` states | `2` controls | `0` parameters | `0` path | `0` event constraints
 - **Reference**: Betts (2001) max latitude 34.14°
-- **Result**: status `optimal` | **J* = -0.5962763943** | max collocation defect `4.865e-06`
+- **Result**: status `optimal` | **J* = -0.5962763943** | max collocation defect `3.393e-06`
 - **Horizon**: `t0 = 0.0000` → `tf = 2009.307519`
 - **First phase, x(t0)**: `[2.11629e7, 0.0, 0.0, 25600.0, -0.01745, 1.5708]`
 - **Last phase, x(tf)**: `[2.09829e7, 1.31482, 0.59628, 2500.0, -0.08727, 0.13214]`
-- **First phase, λ(tf)**: `[0.0, -0.0, 1.0, 1.0e-5, 0.00899, -0.0]` | interior Hamiltonian drift: `6.806e-10`
-- **Timings (JIT-warm)**: transcription `0.064 ms` | DAE eval `9.27 μs` | single-mesh solve `271.27 ms` | hp solve `6918.60 ms`
+- **First phase, λ(tf)**: `[-0.0, 0.0, -1.0, -1.0e-5, -0.00899, 0.0]` | interior Hamiltonian drift: `6.806e-10`
+- **Timings (JIT-warm)**: transcription `0.029 ms` | DAE eval `2.64 μs` | single-mesh solve `112.20 ms` | hp solve `2603.00 ms`
 - **Mesh history**:
   - Mesh #1: orders `[20]` → `J = -0.59624929`, `maxerr = 2.384e-03`, `optimal`
   - Mesh #2: orders `[32]` → `J = -0.59624842`, `maxerr = 4.049e-03`, `optimal`
@@ -410,12 +410,12 @@
 - **Source**: [`examples/robot_arm.jl`](../examples/robot_arm.jl) (run: `julia --project=. examples/robot_arm.jl`)
 - **Size**: `1` phase(s) | `6` states | `3` controls | `0` parameters | `0` path | `0` event constraints
 - **Reference**: Dolan & Moré COPS tf* ≈ 9.14–9.25
-- **Result**: status `optimal` | **J* = 9.1409282803** | max collocation defect `2.881e-12`
+- **Result**: status `optimal` | **J* = 9.1409282803** | max collocation defect `3.209e-12`
 - **Horizon**: `t0 = 0.0000` → `tf = 9.140928`
 - **First phase, x(t0)**: `[4.5, 0.0, 0.0, 0.0, 0.7854, 0.0]`
 - **Last phase, x(tf)**: `[4.5, 0.0, 2.0944, 0.0, 0.7854, 0.0]`
-- **First phase, λ(tf)**: `[1.20118, -1.84188, 1.3686, -6.25075, 3.47807, -6.71985]` | interior Hamiltonian drift: `4.431e-03`
-- **Timings (JIT-warm)**: transcription `0.030 ms` | DAE eval `4.68 μs` | single-mesh solve `21.58 ms` | hp solve `2771.33 ms`
+- **First phase, λ(tf)**: `[-1.20118, 1.84188, -1.3686, 6.25075, -3.47807, 6.71985]` | interior Hamiltonian drift: `4.431e-03`
+- **Timings (JIT-warm)**: transcription `0.015 ms` | DAE eval `1.13 μs` | single-mesh solve `8.86 ms` | hp solve `1034.39 ms`
 - **Mesh history**:
   - Mesh #1: orders `[10]` → `J = 9.25586987`, `maxerr = 1.009e-02`, `optimal`
   - Mesh #2: orders `[36]` → `J = 9.15017973`, `maxerr = 2.173e-04`, `optimal`
@@ -434,12 +434,12 @@
 - **Source**: [`examples/tumor_anti_angiogenesis.jl`](../examples/tumor_anti_angiogenesis.jl) (run: `julia --project=. examples/tumor_anti_angiogenesis.jl`)
 - **Size**: `1` phase(s) | `3` states | `1` controls | `0` parameters | `0` path | `0` event constraints
 - **Reference**: Ledzewicz & Schättler (2008)
-- **Result**: status `optimal` | **J* = 7571.6700670682** | max collocation defect `9.070e-09`
+- **Result**: status `optimal` | **J* = 7571.6700670682** | max collocation defect `4.530e-08`
 - **Horizon**: `t0 = 0.0000` → `tf = 1.196330`
 - **First phase, x(t0)**: `[8628.82122, 4314.41061, 0.0]`
 - **Last phase, x(tf)**: `[7571.67007, 7571.30918, 15.0]`
-- **First phase, λ(tf)**: `[-1.0, 0.0, -0.15519]` | interior Hamiltonian drift: `5.049e-01`
-- **Timings (JIT-warm)**: transcription `0.030 ms` | DAE eval `2.38 μs` | single-mesh solve `34.34 ms` | hp solve `1955.19 ms`
+- **First phase, λ(tf)**: `[1.0, -0.0, 0.15519]` | interior Hamiltonian drift: `5.049e-01`
+- **Timings (JIT-warm)**: transcription `0.014 ms` | DAE eval `0.97 μs` | single-mesh solve `17.85 ms` | hp solve `753.94 ms`
 - **Mesh history**:
   - Mesh #1: orders `[10]` → `J = 6357.21544936`, `maxerr = 1.360e-01`, `optimal`
   - Mesh #2: orders `[40]` → `J = 7563.90368415`, `maxerr = 4.025e-03`, `optimal`
@@ -458,12 +458,12 @@
 - **Source**: [`examples/darby_smooth_analytic.jl`](../examples/darby_smooth_analytic.jl) (run: `julia --project=. examples/darby_smooth_analytic.jl`)
 - **Size**: `1` phase(s) | `1` states | `1` controls | `0` parameters | `0` path | `0` event constraints
 - **Reference**: analytic J* = 2.61792610
-- **Result**: status `optimal` | **J* = 2.6179260987** | max collocation defect `2.676e-13`
+- **Result**: status `optimal` | **J* = 2.6179260987** | max collocation defect `2.678e-13`
 - **Horizon**: `t0 = 0.0000` → `tf = 5.000000`
 - **First phase, x(t0)**: `[2.0]`
 - **Last phase, x(tf)**: `[1.0]`
-- **First phase, λ(tf)**: `[0.20541]` | interior Hamiltonian drift: `1.363e+01`
-- **Timings (JIT-warm)**: transcription `0.053 ms` | DAE eval `1.39 μs` | single-mesh solve `13.49 ms` | hp solve `46.40 ms`
+- **First phase, λ(tf)**: `[-0.20541]` | interior Hamiltonian drift: `1.658e-06`
+- **Timings (JIT-warm)**: transcription `0.022 ms` | DAE eval `0.78 μs` | single-mesh solve `6.19 ms` | hp solve `21.61 ms`
 - **Mesh history**:
   - Mesh #1: orders `[16]` → `J = 2.61791258`, `maxerr = 3.138e-04`, `optimal`
   - Mesh #2: orders `[24]` → `J = 2.61792452`, `maxerr = 6.797e-04`, `optimal`
@@ -474,12 +474,12 @@
 - **Source**: [`examples/dubins_motivating.jl`](../examples/dubins_motivating.jl) (run: `julia --project=. examples/dubins_motivating.jl`)
 - **Size**: `1` phase(s) | `3` states | `1` controls | `0` parameters | `0` path | `0` event constraints
 - **Reference**: analytic tf* = 2π
-- **Result**: status `optimal` | **J* = 6.2831852450** | max collocation defect `8.438e-14`
+- **Result**: status `optimal` | **J* = 6.2831852450** | max collocation defect `1.070e-13`
 - **Horizon**: `t0 = 0.0000` → `tf = 6.283185`
 - **First phase, x(t0)**: `[0.0, 0.0, -3.14159]`
 - **Last phase, x(tf)**: `[0.0, 0.0, 3.14159]`
-- **First phase, λ(tf)**: `[1.0e-5, -0.0, 1.00001]` | interior Hamiltonian drift: `6.529e-10`
-- **Timings (JIT-warm)**: transcription `0.036 ms` | DAE eval `1.81 μs` | single-mesh solve `16.46 ms` | hp solve `92.71 ms`
+- **First phase, λ(tf)**: `[-1.0e-5, 0.0, -1.00001]` | interior Hamiltonian drift: `6.529e-10`
+- **Timings (JIT-warm)**: transcription `0.016 ms` | DAE eval `1.04 μs` | single-mesh solve `7.73 ms` | hp solve `38.47 ms`
 - **Mesh history**:
   - Mesh #1: orders `[12]` → `J = 6.28318524`, `maxerr = 9.052e-08`, `optimal`
   - Mesh #2: orders `[12]` → `J = 6.28318524`, `maxerr = 4.534e-05`, `optimal`
@@ -491,12 +491,12 @@
 - **Source**: [`examples/rlv_entry_heating.jl`](../examples/rlv_entry_heating.jl) (run: `julia --project=. examples/rlv_entry_heating.jl`)
 - **Size**: `1` phase(s) | `6` states | `2` controls | `0` parameters | `1` path | `0` event constraints
 - **Reference**: active heating arc, q ≤ 70
-- **Result**: status `optimal` | **J* = -0.5595186662** | max collocation defect `3.348e-06`
+- **Result**: status `optimal` | **J* = -0.5595186662** | max collocation defect `4.089e-06`
 - **Horizon**: `t0 = 0.0000` → `tf = 2162.039837`
 - **First phase, x(t0)**: `[2.11629e7, 0.0, 0.0, 25600.0, -0.01745, 1.5708]`
 - **Last phase, x(tf)**: `[2.09829e7, 1.52229, 0.55952, 2500.0, -0.08727, 0.13857]`
-- **First phase, λ(tf)**: `[0.0, -0.0, 1.0, 1.0e-5, 0.00898, -0.0]` | interior Hamiltonian drift: `2.390e-09`
-- **Timings (JIT-warm)**: transcription `0.056 ms` | DAE eval `7.96 μs` | single-mesh solve `234.48 ms` | hp solve `5041.96 ms`
+- **First phase, λ(tf)**: `[-0.0, 0.0, -1.0, -1.0e-5, -0.00898, 0.0]` | interior Hamiltonian drift: `2.390e-09`
+- **Timings (JIT-warm)**: transcription `0.034 ms` | DAE eval `3.18 μs` | single-mesh solve `83.27 ms` | hp solve `2014.74 ms`
 - **Mesh history**:
   - Mesh #1: orders `[20]` → `J = -0.55955069`, `maxerr = 6.856e-04`, `optimal`
   - Mesh #2: orders `[24]` → `J = -0.55936497`, `maxerr = 2.891e-03`, `optimal`
@@ -512,12 +512,12 @@
 - **Source**: [`examples/free_flying_robot.jl`](../examples/free_flying_robot.jl) (run: `julia --project=. examples/free_flying_robot.jl`)
 - **Size**: `1` phase(s) | `6` states | `4` controls | `0` parameters | `2` path | `0` event constraints
 - **Reference**: Sakawa (1999) / GPOPS-II J* ≈ 7.9102
-- **Result**: status `optimal` | **J* = 7.9101445576** | max collocation defect `3.491e-10`
+- **Result**: status `optimal` | **J* = 7.9101445576** | max collocation defect `3.500e-10`
 - **Horizon**: `t0 = 0.0000` → `tf = 12.000000`
 - **First phase, x(t0)**: `[-10.0, -10.0, 1.5708, 0.0, 0.0, 0.0]`
 - **Last phase, x(tf)**: `[0.0, 0.0, 0.0, 0.0, 0.0, 0.0]`
-- **First phase, λ(tf)**: `[0.22582, 0.22598, -3.8708, 0.01478, -2.72648, 7.5644]` | interior Hamiltonian drift: `4.001e+00`
-- **Timings (JIT-warm)**: transcription `0.057 ms` | DAE eval `2.83 μs` | single-mesh solve `70.45 ms` | hp solve `11064.31 ms`
+- **First phase, λ(tf)**: `[-0.22582, -0.22598, 3.8708, -0.01478, 2.72648, -7.5644]` | interior Hamiltonian drift: `2.386e-03`
+- **Timings (JIT-warm)**: transcription `0.022 ms` | DAE eval `1.41 μs` | single-mesh solve `31.19 ms` | hp solve `5060.95 ms`
 - **Mesh history**:
   - Mesh #1: orders `[16]` → `J = 7.90260207`, `maxerr = 5.425e-03`, `optimal`
   - Mesh #2: orders `[32]` → `J = 7.92929749`, `maxerr = 2.561e-03`, `optimal`
@@ -536,19 +536,19 @@
 - **Source**: [`examples/tuberculosis_model.jl`](../examples/tuberculosis_model.jl) (run: `julia --project=. examples/tuberculosis_model.jl`)
 - **Size**: `1` phase(s) | `6` states | `2` controls | `0` parameters | `1` path | `0` event constraints
 - **Reference**: Jung, Lenhart & Feng (2002)
-- **Result**: status `optimal` | **J* = 5152.0731218844** | max collocation defect `3.014e-09`
+- **Result**: status `optimal` | **J* = 5152.0731218844** | max collocation defect `3.491e-09`
 - **Horizon**: `t0 = 0.0000` → `tf = 5.000000`
 - **First phase, x(t0)**: `[19000.0, 250.0, 9000.0, 500.0, 1000.0, 250.0]`
-- **Last phase, x(tf)**: `[131.88687, 2833.68118, 18103.95464, 241.56315, 7807.56571, 881.34845]`
-- **First phase, λ(tf)**: `[0.0, 0.0, -0.0, 0.0, 0.0, 0.0]` | interior Hamiltonian drift: `2.563e+02`
-- **Timings (JIT-warm)**: transcription `0.054 ms` | DAE eval `2.99 μs` | single-mesh solve `265.04 ms` | hp solve `6568.15 ms`
+- **Last phase, x(tf)**: `[131.88687, 2833.6813, 18103.95455, 241.56315, 7807.56569, 881.34845]`
+- **First phase, λ(tf)**: `[-0.0, -0.0, 0.0, -0.0, -0.0, -0.0]` | interior Hamiltonian drift: `1.576e-02`
+- **Timings (JIT-warm)**: transcription `0.027 ms` | DAE eval `1.63 μs` | single-mesh solve `101.49 ms` | hp solve `3732.47 ms`
 - **Mesh history**:
   - Mesh #1: orders `[20]` → `J = 5152.04517070`, `maxerr = 9.332e-05`, `optimal`
   - Mesh #2: orders `[20]` → `J = 5151.84852673`, `maxerr = 2.432e-03`, `optimal`
   - Mesh #3: orders `[45]` → `J = 5152.09786117`, `maxerr = 5.876e-06`, `optimal`
   - Mesh #4: orders `[57]` → `J = 5152.06844977`, `maxerr = 9.064e-06`, `optimal`
-  - Mesh #5: orders `[85]` → `J = 5152.07435644`, `maxerr = 4.704e-07`, `optimal`
-  - Mesh #6: orders `[94]` → `J = 5152.07323423`, `maxerr = 3.204e-07`, `optimal`
+  - Mesh #5: orders `[85]` → `J = 5152.07435644`, `maxerr = 4.676e-07`, `optimal`
+  - Mesh #6: orders `[94]` → `J = 5152.07323425`, `maxerr = 3.205e-07`, `optimal`
   - Mesh #7: orders `[100]` → `J = 5152.07346628`, `maxerr = 1.445e-07`, `optimal`
   - Mesh #8: orders `[105]` → `J = 5152.07311840`, `maxerr = 2.159e-07`, `optimal`
   - Mesh #9: orders `[111]` → `J = 5152.07311659`, `maxerr = 3.431e-08`, `optimal`
