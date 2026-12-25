@@ -58,12 +58,12 @@ Costates and Hamiltonians follow the standard minimization convention
 H(t,x,u,\lambda)=L(t,x,u)+\lambda^{\mathsf T}f(t,x,u),\qquad \dot x=f(t,x,u).
 ```
 
-`res.solution[i].costate` is this multiplier \(\lambda\), evaluated at the returned
+`res.solution[i].costate` is this multiplier $\lambda$, evaluated at the returned
 nodes. At the LGR nodes it is recovered from the NLP defect multipliers as
-\(\lambda_j=\mu_j/w_j\), and at the terminal node as
-\(\lambda_{N+1}=D_{:,N+1}^{\mathsf T}\mu\). `res.solution[i].Hamiltonian` is the
-corresponding \(H=L+\lambda^{\mathsf T}f\); Mayer terms enter the boundary and
-free-final-time transversality conditions rather than the running value of \(H\).
+$\lambda_j=\mu_j/w_j$, and at the terminal node as
+$\lambda_{N+1}=D_{:,N+1}^{\mathsf T}\mu$. `res.solution[i].Hamiltonian` is the
+corresponding $H=L+\lambda^{\mathsf T}f$; Mayer terms enter the boundary and
+free-final-time transversality conditions rather than the running value of $H$.
 
 ## Features
 
@@ -110,10 +110,10 @@ infinite-horizon map (`infHorizon`). Both are analysed in
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/cporoske/RadauHP.jl.git")
+Pkg.add("RadauHP")
 ```
 
-After RadauHP is registered in Julia's General registry, this becomes `Pkg.add("RadauHP")`.
+RadauHP is registered in Julia's General registry.
 
 Requires Julia 1.10+. Ipopt's shared library is fetched by `Ipopt.jl`.
 

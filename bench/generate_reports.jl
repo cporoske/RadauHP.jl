@@ -200,7 +200,7 @@ open(joinpath(DOCS_DIR, "examples_report.md"), "w") do io
     end
     n_special = count(r -> r.is_special, results)
     n_est = count(r -> r.is_estimator_singular, results)
-    println(io, "\n> **hp accuracy column.** `✅ err (K/N)` — final-mesh maximum relative state error and intervals/collocation points after reaching the tolerance. `✅≈` — error at or below `1e-7`, i.e. practical accuracy, but the strict `1e-8` threshold was not crossed within the iteration budget. `— singular arc` — the Hamiltonian is linear in the control (\\( \\partial^2 H/\\partial u^2 \\equiv 0 \\)) and the trajectory contains a singular arc that direct collocation can only approximate by chattering; see Section 3.1. `— estimator singular` — the objective has long converged but the error estimate is inflated by a coordinate-map singularity (e.g. infinite-horizon \\(\\tau\\to1\\), \\(dt/d\\tau\\to\\infty\\)); see Section 3.2. Counts: $n_special singular arc, $n_est estimator singular.")
+    println(io, "\n> **hp accuracy column.** `✅ err (K/N)` — final-mesh maximum relative state error and intervals/collocation points after reaching the tolerance. `✅≈` — error at or below `1e-7`, i.e. practical accuracy, but the strict `1e-8` threshold was not crossed within the iteration budget. `— singular arc` — the Hamiltonian is linear in the control (\$ \\partial^2 H/\\partial u^2 \\equiv 0 \$) and the trajectory contains a singular arc that direct collocation can only approximate by chattering; see Section 3.1. `— estimator singular` — the objective has long converged but the error estimate is inflated by a coordinate-map singularity (e.g. infinite-horizon \$\\tau\\to1\$, \$dt/d\\tau\\to\\infty\$); see Section 3.2. Counts: $n_special singular arc, $n_est estimator singular.")
 
     println(io, "\n---\n\n## 2. Per-example results\n")
     for (idx, r) in enumerate(results)
@@ -212,11 +212,11 @@ open(joinpath(DOCS_DIR, "examples_report.md"), "w") do io
         println(io, "- **Reference**: $(r.ref_note)")
         if r.is_estimator_singular
             mh = r.res_hp.mesh_history[end]
-            println(io, "- **⚠ Estimator singular**: the objective is stable from mesh 2 onward (J = $( @sprintf("%.8f", mh.cost) )) while the mesh error estimate grows to $( @sprintf("%.1e", mh.maxerr) ). A coordinate map that is singular at an interval end (infinite-horizon \\(\\tau\\to1\\): \\(dt/d\\tau=2/(1-\\tau)^2\\to\\infty\\)) inflates the N+1-point integration error estimate, so no mesh can satisfy the tolerance and nodes pile up at the singular end (final K=$(mh.intervals[1]), N=$(mh.nodes[1])). **J is still trustworthy**; only the mesh-accuracy column is not.")
+            println(io, "- **⚠ Estimator singular**: the objective is stable from mesh 2 onward (J = $( @sprintf("%.8f", mh.cost) )) while the mesh error estimate grows to $( @sprintf("%.1e", mh.maxerr) ). A coordinate map that is singular at an interval end (infinite-horizon \$\\tau\\to1\$: \$dt/d\\tau=2/(1-\\tau)^2\\to\\infty\$) inflates the N+1-point integration error estimate, so no mesh can satisfy the tolerance and nodes pile up at the singular end (final K=$(mh.intervals[1]), N=$(mh.nodes[1])). **J is still trustworthy**; only the mesh-accuracy column is not.")
         end
         if r.is_special
             mh = r.res_hp.mesh_history[end]
-            println(io, "- **⚠ Singular arc**: the Hamiltonian is linear in the control (\\( \\partial^2 H/\\partial u^2 \\equiv 0 \\)); the switching function \\(\\Phi=\\lambda\\cdot g_1\\) vanishes identically over part of the trajectory and the PMP does not determine \\(u\\) there. Direct collocation can only approximate the arc with chattering bang-bang control, so hp refinement keeps subdividing (final K=$(mh.intervals[1]), N=$(mh.nodes[1])) without reaching the tolerance (maxerr = $( @sprintf("%.1e", mh.maxerr) )). J remains a usable reference; the mesh-accuracy column does not.")
+            println(io, "- **⚠ Singular arc**: the Hamiltonian is linear in the control (\$ \\partial^2 H/\\partial u^2 \\equiv 0 \$); the switching function \$\\Phi=\\lambda\\cdot g_1\$ vanishes identically over part of the trajectory and the PMP does not determine \$u\$ there. Direct collocation can only approximate the arc with chattering bang-bang control, so hp refinement keeps subdividing (final K=$(mh.intervals[1]), N=$(mh.nodes[1])) without reaching the tolerance (maxerr = $( @sprintf("%.1e", mh.maxerr) )). J remains a usable reference; the mesh-accuracy column does not.")
         end
         @printf(io, "- **Result**: status `%s` | **J* = %.10f** | max collocation defect `%.3e`\n",
                 string(r.res_hp.status), r.res_hp.cost, r.res_hp.nlp.constraint_violation)
@@ -241,35 +241,35 @@ open(joinpath(DOCS_DIR, "examples_report.md"), "w") do io
     println(io, "Two classes of example are flagged rather than scored. Neither is a solver defect: in one the true solution cannot be expressed by direct collocation at all, in the other the solution is already exact and only the error estimate is unreliable.\n")
     println(io, "### 3.1 Singular arcs and bang-bang chattering\n")
     println(io, """
-When the dynamics are linear in the control, \\( \\dot{x} = g_0(x) + u\\,g_1(x) \\), and the cost is of Mayer type, the Hamiltonian is
+When the dynamics are linear in the control, \$ \\dot{x} = g_0(x) + u\\,g_1(x) \$, and the cost is of Mayer type, the Hamiltonian is
 
-\\[
+\$\$
 H = \\lambda\\cdot g_0(x) + u\\,\\underbrace{\\lambda\\cdot g_1(x)}_{\\Phi(t)}
-\\]
+\$\$
 
-which is also linear in \\(u\\), so \\( \\partial^2 H/\\partial u^2 \\equiv 0 \\). Pontryagin's minimum principle then gives
+which is also linear in \$u\$, so \$ \\partial^2 H/\\partial u^2 \\equiv 0 \$. Pontryagin's minimum principle then gives
 
-| Switching function \\(\\Phi\\) | Optimal control \\(u^*\\) | Arc |
+| Switching function \$\\Phi\$ | Optimal control \$u^*\$ | Arc |
 |---|---|---|
-| \\(\\Phi > 0\\) | \\(u = u_{\\min}\\) | bang |
-| \\(\\Phi < 0\\) | \\(u = u_{\\max}\\) | bang |
-| \\(\\Phi \\equiv 0\\) over an interval | **undetermined by the PMP** | **singular** |
+| \$\\Phi > 0\$ | \$u = u_{\\min}\$ | bang |
+| \$\\Phi < 0\$ | \$u = u_{\\max}\$ | bang |
+| \$\\Phi \\equiv 0\$ over an interval | **undetermined by the PMP** | **singular** |
 
-On a singular arc \\(u\\) is recovered by differentiating \\(\\Phi \\equiv 0\\) until \\(u\\) reappears (twice, for a first-order singular arc), which yields \\(u_{\\text{sing}} = -A(x,\\lambda)/B(x,\\lambda)\\): a continuous feedback law taking values strictly inside \\((u_{\\min},u_{\\max})\\), subject to the generalized Legendre–Clebsch / Kelley conditions.
+On a singular arc \$u\$ is recovered by differentiating \$\\Phi \\equiv 0\$ until \$u\$ reappears (twice, for a first-order singular arc), which yields \$u_{\\text{sing}} = -A(x,\\lambda)/B(x,\\lambda)\$: a continuous feedback law taking values strictly inside \$(u_{\\min},u_{\\max})\$, subject to the generalized Legendre–Clebsch / Kelley conditions.
 
-**Why direct collocation chatters.** In the transcription \\(u\\) is a free decision variable at each collocation point and is unconstrained between points. When the true solution requires a continuously varying \\(u_{\\text{sing}}(t)\\), the solver finds that alternating \\(u_{\\min}\\) and \\(u_{\\max}\\) on adjacent points reproduces nearly the same average \\(\\dot{x}\\) at the collocation points without violating any constraint. Refining the mesh raises the switching frequency but **never converges to the continuous \\(u_{\\text{sing}}\\)** — no \\(N\\) turns a 0/1 sequence into a continuous function. This is why the mesh count grows by two orders of magnitude while the error stalls.
+**Why direct collocation chatters.** In the transcription \$u\$ is a free decision variable at each collocation point and is unconstrained between points. When the true solution requires a continuously varying \$u_{\\text{sing}}(t)\$, the solver finds that alternating \$u_{\\min}\$ and \$u_{\\max}\$ on adjacent points reproduces nearly the same average \$\\dot{x}\$ at the collocation points without violating any constraint. Refining the mesh raises the switching frequency but **never converges to the continuous \$u_{\\text{sing}}\$** — no \$N\$ turns a 0/1 sequence into a continuous function. This is why the mesh count grows by two orders of magnitude while the error stalls.
 
-**What would fix it.** Detect the arc structure explicitly, remove \\(u\\) from the decision variables on the singular segment, replace it by the feedback law \\(u_{\\text{sing}}(x,\\lambda)\\), and solve in multiple domains. This is the approach of Pager & Rao (2022, *Comput. Optim. Appl.*). Within a single-phase general-purpose hp framework the mesh-accuracy column is not meaningful for this class.
+**What would fix it.** Detect the arc structure explicitly, remove \$u\$ from the decision variables on the singular segment, replace it by the feedback law \$u_{\\text{sing}}(x,\\lambda)\$, and solve in multiple domains. This is the approach of Pager & Rao (2022, *Comput. Optim. Appl.*). Within a single-phase general-purpose hp framework the mesh-accuracy column is not meaningful for this class.
 
 Detection: control crosses its midpoint more than 0.1 times per node on the final mesh. Flagged: $(join(["`" * r.key * "`" for r in specials], ", ")).
 """)
     println(io, "### 3.2 Error-estimate failure at a coordinate singularity\n")
     println(io, """
-The other flagged class is not a property of the solution but of the error estimator. Consider the infinite-horizon map \\( \\tau\\in[-1,1) \\), \\( t = (1+\\tau)/(1-\\tau) \\): the right-hand side is multiplied by \\( dt/d\\tau = 2/(1-\\tau)^2 \\), which diverges as \\(\\tau\\to1\\) (\\(t\\to\\infty\\)).
+The other flagged class is not a property of the solution but of the error estimator. Consider the infinite-horizon map \$ \\tau\\in[-1,1) \$, \$ t = (1+\\tau)/(1-\\tau) \$: the right-hand side is multiplied by \$ dt/d\\tau = 2/(1-\\tau)^2 \$, which diverges as \$\\tau\\to1\$ (\$t\\to\\infty\$).
 
-The mesh-refinement error estimate interpolates the current solution onto \\(N_k+1\\) LGR points, integrates the dynamics once more with the integration matrix, and compares with the interpolated state. When the right-hand side carries an unbounded \\( dt/d\\tau \\), that integral is inflated on the interval nearest \\(\\tau=1\\) **even though the state and control are already exact**. The signature is an objective that is stable from the second mesh on while the "error" keeps growing, and refinement chases this artefact toward the singular end until the iteration budget is exhausted.
+The mesh-refinement error estimate interpolates the current solution onto \$N_k+1\$ LGR points, integrates the dynamics once more with the integration matrix, and compares with the interpolated state. When the right-hand side carries an unbounded \$ dt/d\\tau \$, that integral is inflated on the interval nearest \$\\tau=1\$ **even though the state and control are already exact**. The signature is an objective that is stable from the second mesh on while the "error" keeps growing, and refinement chases this artefact toward the singular end until the iteration budget is exhausted.
 
-This differs in kind from the singular-arc case: there the true solution cannot be expressed, here it has already been found and only the ruler is broken. Detection: \\(J\\) stable to 1e-6 from mesh 2 onward and `maxerr` grown more than 10× above 1e-2. For this class \\(J^*\\) remains trustworthy; the mesh-accuracy column does not. Garg et al. (2011) handle infinite-horizon problems with an additional terminal value constraint rather than mesh refinement alone.
+This differs in kind from the singular-arc case: there the true solution cannot be expressed, here it has already been found and only the ruler is broken. Detection: \$J\$ stable to 1e-6 from mesh 2 onward and `maxerr` grown more than 10× above 1e-2. For this class \$J^*\$ remains trustworthy; the mesh-accuracy column does not. Garg et al. (2011) handle infinite-horizon problems with an additional terminal value constraint rather than mesh refinement alone.
 
 Flagged: $(join(["`" * r.key * "`" for r in est_singulars], ", ")).
 """)
