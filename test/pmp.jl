@@ -4,6 +4,7 @@ using LinearAlgebra
 # a one-phase problem solved on a single interval.
 function pmp_single_interval_data(res)
     @assert length(res.solution) == 1
+    @assert res.num_meshes == 1
     sol = only(res.solution)
     n = length(sol.time) - 1
     ns = size(sol.state, 2)
@@ -35,23 +36,24 @@ end
         y_nodes = @view y_all[1:n]
         u_nodes = sol.control[1:n, 1]
         state_multipliers = multipliers[:, 1]
-        mapped_costate = costate_nodes[:, 1]
-        reported_costate = sol.costate[:, 1]
+        costate_from_multipliers = costate_nodes[:, 1]
+        solution_costate = sol.costate[:, 1]
+        terminal_costate_from_multipliers = data.costate_terminal[1]
         analytic = DarbySmoothAnalytic.exact_solution(sol.time)
 
         @test abs(res.cost - analytic.J) < 1e-9
         @test maximum(abs.(y_all .- analytic.y)) < 1e-5
         @test maximum(abs.(u_nodes .- analytic.u[1:n])) < 1e-4
-        @test maximum(abs.(mapped_costate .- analytic.costate[1:n])) < 1e-4
-        @test abs(data.costate_terminal[1] - analytic.costate[end]) < 1e-7
+        @test maximum(abs.(costate_from_multipliers .- analytic.costate[1:n])) < 1e-4
+        @test abs(terminal_costate_from_multipliers - analytic.costate[end]) < 1e-7
 
         # Regression for the sign of the transformed-adjoint map.
-        @test maximum(abs.(reported_costate[1:n] .- mapped_costate)) < 1e-12
-        @test abs(reported_costate[end] - data.costate_terminal[1]) < 1e-12
+        @test maximum(abs.(solution_costate[1:n] .- costate_from_multipliers)) < 1e-12
+        @test abs(solution_costate[end] - terminal_costate_from_multipliers) < 1e-12
 
-        control_stationarity = u_nodes .+ 2 .* mapped_costate .* sqrt.(y_nodes)
+        control_stationarity = u_nodes .+ 2 .* costate_from_multipliers .* sqrt.(y_nodes)
         hamiltonian = 0.5 .* (y_nodes .+ u_nodes .^ 2) .+
-                      mapped_costate .* (2 .* y_nodes .+ 2 .* u_nodes .* sqrt.(y_nodes))
+                      costate_from_multipliers .* (2 .* y_nodes .+ 2 .* u_nodes .* sqrt.(y_nodes))
         @test maximum(abs.(control_stationarity)) < 1e-8
         @test maximum(abs.(sol.Hamiltonian[1:n] .- hamiltonian)) < 1e-8
         @test maximum(hamiltonian) - minimum(hamiltonian) < 1e-3
@@ -92,7 +94,7 @@ end
         @test maximum(abs.(sol.costate[1:n, :] .- costate_nodes)) < 1e-12
         @test maximum(abs.(sol.Hamiltonian[1:n] .- hamiltonian)) < 1e-8
         # Mayer time objective, free final time: H = -1; u = 1 is at its upper
-        # bound, so minimization requires H_u = lambda_theta <= 0.
+        # bound, so minimization requires H_u = λ_θ <= 0.
         @test maximum(abs.(hamiltonian .+ 1.0)) < 1e-6
         @test maximum(hamiltonian) - minimum(hamiltonian) < 1e-6
         control_stationarity = costate_nodes[:, 3]
@@ -156,7 +158,7 @@ end
         @test maximum(abs.(hamiltonian)) < 0.08
         @test maximum(hamiltonian) - minimum(hamiltonian) < 0.08
 
-        # For an extremal of H = L + lambda'f, minimize over u in [0, 3]:
+        # For an extremal of H = L + λᵀf, minimize over u in [0, 3]:
         # u = 0 requires H_u >= 0; u = 3 requires H_u <= 0.
         lower_nodes = findall(<(0.05), u_nodes)
         upper_nodes = findall(>(2.95), u_nodes)
