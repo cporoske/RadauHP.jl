@@ -56,6 +56,11 @@ end
 
 Solve the optimal control problem `prob` with hp-adaptive mesh refinement.
 This method extends `CommonSolve.solve`.
+
+The returned `costate` is the PMP multiplier λ for the minimization
+convention `H = L + λᵀf`, and `Hamiltonian` is that `H`.
+At the LGR nodes `λ_j = μ_j / w_j`, where `w_j` are the Radau weights
+and `μ_j` are the defect multipliers.
 """
 function solve(prob::OCPProblem; tol::Float64=1e-8, max_iter::Int=3000,
                verbose::Bool=false, max_mesh_iter::Union{Nothing,Int}=nothing,
@@ -200,11 +205,11 @@ function _extract_solution(prob::OCPProblem, ps::PhaseSizes, bounds::NLPBounds, 
         # PMP Costate recovery at LGR nodes & terminal boundary
         costate = zeros(n + 1, ns)
         if length(mult) >= mshift + n * ns
-            lamcurr = reshape(-@view(mult[(mshift + 1):(mshift + n * ns)]), n, ns)
+            multiplier_block = reshape(@view(mult[(mshift + 1):(mshift + n * ns)]), n, ns)
             mshift += n * ns
-            costate_gauss = (1.0 ./ psd.Weights) .* lamcurr
-            costatef      = reshape(Vector(psd.D[:, end])' * lamcurr, 1, ns)
-            costate       = vcat(costate_gauss, costatef)
+            costate_nodes    = (1.0 ./ psd.Weights) .* multiplier_block
+            costate_terminal = reshape(Vector(psd.D[:, end])' * multiplier_block, 1, ns)
+            costate          = vcat(costate_nodes, costate_terminal)
         end
 
         # Evaluate cost & DAE on LGR nodes to compute Hamiltonian & path trajectories

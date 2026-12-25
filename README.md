@@ -50,6 +50,21 @@ res.mesh_history  # one entry per refinement iteration
 `state_min` / `state_max` are `nstates × 3` — initial, path and terminal bounds. A
 two-row `guess` is enough; it is interpolated onto the collocation points.
 
+## PMP sign convention
+
+Costates and Hamiltonians follow the standard minimization convention
+
+```math
+H(t,x,u,\lambda)=L(t,x,u)+\lambda^{\mathsf T}f(t,x,u),\qquad \dot x=f(t,x,u).
+```
+
+`res.solution[i].costate` is this multiplier \(\lambda\), evaluated at the returned
+nodes. At the LGR nodes it is recovered from the NLP defect multipliers as
+\(\lambda_j=\mu_j/w_j\), and at the terminal node as
+\(\lambda_{N+1}=D_{:,N+1}^{\mathsf T}\mu\). `res.solution[i].Hamiltonian` is the
+corresponding \(H=L+\lambda^{\mathsf T}f\); Mayer terms enter the boundary and
+free-final-time transversality conditions rather than the running value of \(H\).
+
 ## Features
 
 - **Multiple phases** with state/time linkages, path and event constraints, static

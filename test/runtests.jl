@@ -37,6 +37,8 @@ for (_, fname, _) in EXAMPLE_FILES
     include(joinpath(@__DIR__, "..", "examples", fname))
 end
 
+include("pmp.jl")
+
 @testset "RadauHP solver core — all registered examples" begin
     @testset "Core LGR Quadrature & Spectral Differentiation" begin
         @test RadauHP.solve === CommonSolve.solve
