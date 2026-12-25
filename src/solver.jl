@@ -205,11 +205,11 @@ function _extract_solution(prob::OCPProblem, ps::PhaseSizes, bounds::NLPBounds, 
         # PMP Costate recovery at LGR nodes & terminal boundary
         costate = zeros(n + 1, ns)
         if length(mult) >= mshift + n * ns
-            lamcurr = reshape(@view(mult[(mshift + 1):(mshift + n * ns)]), n, ns)
+            multiplier_block = reshape(@view(mult[(mshift + 1):(mshift + n * ns)]), n, ns)
             mshift += n * ns
-            costate_gauss = (1.0 ./ psd.Weights) .* lamcurr
-            costatef      = reshape(Vector(psd.D[:, end])' * lamcurr, 1, ns)
-            costate       = vcat(costate_gauss, costatef)
+            costate_nodes    = (1.0 ./ psd.Weights) .* multiplier_block
+            costate_terminal = reshape(Vector(psd.D[:, end])' * multiplier_block, 1, ns)
+            costate          = vcat(costate_nodes, costate_terminal)
         end
 
         # Evaluate cost & DAE on LGR nodes to compute Hamiltonian & path trajectories

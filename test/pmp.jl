@@ -10,143 +10,163 @@ function pmp_single_interval_data(res)
     @assert length(res.nlp.mult_g) == n * ns
 
     psd = RadauHP.LGR.rpm([n], [-1.0, 1.0])
-    w = psd.Weights
-    D = Matrix(psd.D)
-    mu = reshape(res.nlp.mult_g, n, ns)
-    lam = mu ./ w
-    lam_terminal = vec(transpose(D[:, end]) * mu)
-    return (; sol, n, ns, w, D, mu, lam, lam_terminal)
+    weights = psd.Weights
+    diff_matrix = Matrix(psd.D)
+    multipliers = reshape(res.nlp.mult_g, n, ns)
+    costate_nodes = multipliers ./ weights
+    costate_terminal = vec(transpose(diff_matrix[:, end]) * multipliers)
+    return (; sol, n, ns, weights, diff_matrix, multipliers,
+              costate_nodes, costate_terminal)
 end
 
 @testset "PMP costate mapping and optimality conditions" begin
     @testset "DarbySmoothAnalytic: closed-form state, control, and costate" begin
         prob = DarbySmoothAnalytic.build()
-        res = solve(prob; tol=1e-12, initial_nodes=32, max_mesh_iter=0, max_iter=3000)
+        n_nodes = 32
+        res = solve(prob; tol=1e-12, initial_nodes=n_nodes, max_mesh_iter=0, max_iter=3000)
         @test res.status == :optimal
 
-        d = pmp_single_interval_data(res)
-        @test d.n == 32
-        sol = d.sol
-        T = sol.tf - sol.t0
-        X = sol.state[:, 1]
-        U = sol.control[1:d.n, 1]
-        lam = d.lam[:, 1]
-        mu = d.mu[:, 1]
-        exact = DarbySmoothAnalytic.exact_solution(sol.time)
+        data = pmp_single_interval_data(res)
+        @test data.n == n_nodes
+        (; sol, n, weights, diff_matrix, multipliers, costate_nodes) = data
+        horizon = sol.tf - sol.t0
 
-        @test abs(res.cost - exact.J) < 1e-9
-        @test maximum(abs.(X .- exact.y)) < 1e-5
-        @test maximum(abs.(U .- exact.u[1:d.n])) < 1e-4
-        @test maximum(abs.(lam .- exact.costate[1:d.n])) < 1e-4
-        @test abs(d.lam_terminal[1] - exact.costate[end]) < 1e-7
+        y_all = sol.state[:, 1]
+        y_nodes = @view y_all[1:n]
+        u_nodes = sol.control[1:n, 1]
+        state_multipliers = multipliers[:, 1]
+        mapped_costate = costate_nodes[:, 1]
+        reported_costate = sol.costate[:, 1]
+        analytic = DarbySmoothAnalytic.exact_solution(sol.time)
+
+        @test abs(res.cost - analytic.J) < 1e-9
+        @test maximum(abs.(y_all .- analytic.y)) < 1e-5
+        @test maximum(abs.(u_nodes .- analytic.u[1:n])) < 1e-4
+        @test maximum(abs.(mapped_costate .- analytic.costate[1:n])) < 1e-4
+        @test abs(data.costate_terminal[1] - analytic.costate[end]) < 1e-7
 
         # Regression for the sign of the transformed-adjoint map.
-        @test maximum(abs.(sol.costate[1:d.n, :] .- d.lam)) < 1e-12
-        @test maximum(abs.(sol.costate[end, :] .- d.lam_terminal)) < 1e-12
+        @test maximum(abs.(reported_costate[1:n] .- mapped_costate)) < 1e-12
+        @test abs(reported_costate[end] - data.costate_terminal[1]) < 1e-12
 
-        Hu = U .+ 2 .* lam .* sqrt.(X[1:d.n])
-        H = 0.5 .* (X[1:d.n] .+ U .^ 2) .+
-            lam .* (2 .* X[1:d.n] .+ 2 .* U .* sqrt.(X[1:d.n]))
-        @test maximum(abs.(Hu)) < 1e-8
-        @test maximum(abs.(sol.Hamiltonian[1:d.n] .- H)) < 1e-8
-        @test maximum(H) - minimum(H) < 1e-3
+        control_stationarity = u_nodes .+ 2 .* mapped_costate .* sqrt.(y_nodes)
+        hamiltonian = 0.5 .* (y_nodes .+ u_nodes .^ 2) .+
+                      mapped_costate .* (2 .* y_nodes .+ 2 .* u_nodes .* sqrt.(y_nodes))
+        @test maximum(abs.(control_stationarity)) < 1e-8
+        @test maximum(abs.(sol.Hamiltonian[1:n] .- hamiltonian)) < 1e-8
+        @test maximum(hamiltonian) - minimum(hamiltonian) < 1e-3
 
-        # Full interior state and control KKT residuals.
-        residual_x = [
-            (T / 2) * d.w[j] * 0.5 - dot(d.D[:, j], mu) +
-            (T / 2) * mu[j] * (2 + U[j] / sqrt(X[j]))
-            for j in 1:d.n
+        # Full KKT residuals at the free interior state nodes. Both endpoint
+        # states are fixed by variable bounds whose multipliers are not stored
+        # in NLPResult, so only nodes 2:n are checked here.
+        state_stationarity_residual = [
+            (horizon / 2) * weights[j] * 0.5 -
+            dot(diff_matrix[:, j], state_multipliers) +
+            (horizon / 2) * state_multipliers[j] *
+            (2 + u_nodes[j] / sqrt(y_nodes[j]))
+            for j in 1:n
         ]
-        residual_u = (T / 2) .* (d.w .* U .+ mu .* (2 .* sqrt.(X[1:d.n])))
-        @test maximum(abs.(residual_x[2:d.n])) < 1e-8
-        @test maximum(abs.(residual_u)) < 1e-8
+        control_stationarity_residual =
+            (horizon / 2) .* (weights .* u_nodes .+
+                              state_multipliers .* (2 .* sqrt.(y_nodes)))
+        @test maximum(abs.(state_stationarity_residual[2:n])) < 1e-8
+        @test maximum(abs.(control_stationarity_residual)) < 1e-8
     end
 
     @testset "DubinsMotivating: free-time transversality on an active control bound" begin
         prob = DubinsMotivating.build()
-        res = solve(prob; tol=1e-10, initial_nodes=24, max_mesh_iter=0, max_iter=3000)
+        n_nodes = 24
+        res = solve(prob; tol=1e-10, initial_nodes=n_nodes, max_mesh_iter=0, max_iter=3000)
         @test res.status == :optimal
 
-        d = pmp_single_interval_data(res)
-        sol = d.sol
-        X = sol.state[1:d.n, :]
-        U = sol.control[1:d.n, :]
-        f = hcat(cos.(X[:, 3]), sin.(X[:, 3]), U[:, 1])
-        H = vec(sum(d.lam .* f, dims=2))
+        data = pmp_single_interval_data(res)
+        @test data.n == n_nodes
+        (; sol, n, costate_nodes) = data
+        states = sol.state[1:n, :]
+        controls = sol.control[1:n, 1]
+        dynamics = hcat(cos.(states[:, 3]), sin.(states[:, 3]), controls)
+        hamiltonian = vec(sum(costate_nodes .* dynamics, dims=2))
 
         @test abs(sol.tf - 2 * pi) < 1e-6
-        @test maximum(abs.(U[:, 1] .- 1.0)) < 1e-6
-        @test maximum(abs.(sol.costate[1:d.n, :] .- d.lam)) < 1e-12
-        @test maximum(abs.(sol.Hamiltonian[1:d.n] .- H)) < 1e-8
+        @test maximum(abs.(controls .- 1.0)) < 1e-6
+        @test maximum(abs.(sol.costate[1:n, :] .- costate_nodes)) < 1e-12
+        @test maximum(abs.(sol.Hamiltonian[1:n] .- hamiltonian)) < 1e-8
         # Mayer time objective, free final time: H = -1; u = 1 is at its upper
         # bound, so minimization requires H_u = lambda_theta <= 0.
-        @test maximum(abs.(H .+ 1.0)) < 1e-6
-        @test maximum(H) - minimum(H) < 1e-6
-        @test maximum(d.lam[:, 3]) < -0.1
+        @test maximum(abs.(hamiltonian .+ 1.0)) < 1e-6
+        @test maximum(hamiltonian) - minimum(hamiltonian) < 1e-6
+        control_stationarity = costate_nodes[:, 3]
+        @test maximum(control_stationarity) < -0.1
     end
 
     @testset "Brachistochrone: free-time transversality with interior control" begin
         prob = Brachistochrone.build()
-        res = solve(prob; tol=1e-10, initial_nodes=32, max_mesh_iter=0, max_iter=3000)
+        n_nodes = 32
+        res = solve(prob; tol=1e-10, initial_nodes=n_nodes, max_mesh_iter=0, max_iter=3000)
         @test res.status == :optimal
 
-        d = pmp_single_interval_data(res)
-        sol = d.sol
-        X = sol.state[1:d.n, :]
-        U = sol.control[1:d.n, 1]
-        v = X[:, 3]
-        f = hcat(v .* sin.(U), -v .* cos.(U), 10.0 .* cos.(U))
-        H = vec(sum(d.lam .* f, dims=2))
-        Hu = d.lam[:, 1] .* v .* cos.(U) .+
-             d.lam[:, 2] .* v .* sin.(U) .-
-             d.lam[:, 3] .* 10.0 .* sin.(U)
+        data = pmp_single_interval_data(res)
+        @test data.n == n_nodes
+        (; sol, n, costate_nodes) = data
+        states = sol.state[1:n, :]
+        u_nodes = sol.control[1:n, 1]
+        speed = states[:, 3]
+        dynamics = hcat(speed .* sin.(u_nodes), -speed .* cos.(u_nodes),
+                        10.0 .* cos.(u_nodes))
+        hamiltonian = vec(sum(costate_nodes .* dynamics, dims=2))
+        control_stationarity =
+            costate_nodes[:, 1] .* speed .* cos.(u_nodes) .+
+            costate_nodes[:, 2] .* speed .* sin.(u_nodes) .-
+            costate_nodes[:, 3] .* 10.0 .* sin.(u_nodes)
 
         @test abs(sol.tf - 0.8164698961603185) < 1e-8
-        @test maximum(abs.(sol.costate[1:d.n, :] .- d.lam)) < 1e-12
-        @test maximum(abs.(sol.Hamiltonian[1:d.n] .- H)) < 1e-8
+        @test maximum(abs.(sol.costate[1:n, :] .- costate_nodes)) < 1e-12
+        @test maximum(abs.(sol.Hamiltonian[1:n] .- hamiltonian)) < 1e-8
         # Mayer time objective, free final time: H = -1. The control is interior.
-        @test maximum(abs.(H .+ 1.0)) < 1e-6
-        @test maximum(H) - minimum(H) < 1e-6
-        @test maximum(abs.(Hu)) < 1e-6
-        @test all(abs.(U) .< pi / 2 - 0.1)
+        @test maximum(abs.(hamiltonian .+ 1.0)) < 1e-6
+        @test maximum(hamiltonian) - minimum(hamiltonian) < 1e-6
+        @test maximum(abs.(control_stationarity)) < 1e-6
+        @test all(abs.(u_nodes) .< pi / 2 - 0.1)
     end
 
     @testset "MoonLander: analytic bang-bang solution and complementary slackness" begin
         prob = MoonLander.build()
-        res = solve(prob; tol=1e-10, initial_nodes=64, max_mesh_iter=0, max_iter=4000)
+        n_nodes = 64
+        res = solve(prob; tol=1e-10, initial_nodes=n_nodes, max_mesh_iter=0, max_iter=4000)
         @test res.status == :optimal
 
-        d = pmp_single_interval_data(res)
-        sol = d.sol
-        X = sol.state[1:d.n, :]
-        U = sol.control[1:d.n, 1]
-        g = MoonLander.g
-        f = hcat(X[:, 2], -g .+ U)
-        H = U .+ vec(sum(d.lam .* f, dims=2))
-        Hu = 1.0 .+ d.lam[:, 2]
+        data = pmp_single_interval_data(res)
+        @test data.n == n_nodes
+        (; sol, n, costate_nodes) = data
+        states = sol.state[1:n, :]
+        u_nodes = sol.control[1:n, 1]
+        gravity = MoonLander.g
+        dynamics = hcat(states[:, 2], -gravity .+ u_nodes)
+        hamiltonian = u_nodes .+ vec(sum(costate_nodes .* dynamics, dims=2))
+        control_stationarity = 1.0 .+ costate_nodes[:, 2]
         analytic = MoonLander.analytic_optimum()
 
         @test abs(res.cost - analytic.J) < 2e-3
         @test abs(sol.tf - analytic.tf) < 2e-3
-        @test maximum(abs.(sol.costate[1:d.n, :] .- d.lam)) < 1e-12
-        @test maximum(abs.(sol.Hamiltonian[1:d.n] .- H)) < 1e-8
+        @test maximum(abs.(sol.costate[1:n, :] .- costate_nodes)) < 1e-12
+        @test maximum(abs.(sol.Hamiltonian[1:n] .- hamiltonian)) < 1e-8
         # Free final time with an autonomous Lagrangian and no terminal cost:
         # H = 0. The collocation approximation is intentionally tested loosely
         # because the optimal control is discontinuous at the switching time.
-        @test maximum(abs.(H)) < 0.08
-        @test maximum(H) - minimum(H) < 0.08
+        @test maximum(abs.(hamiltonian)) < 0.08
+        @test maximum(hamiltonian) - minimum(hamiltonian) < 0.08
 
         # For an extremal of H = L + lambda'f, minimize over u in [0, 3]:
         # u = 0 requires H_u >= 0; u = 3 requires H_u <= 0.
-        lower = findall(<(0.05), U)
-        upper = findall(>(2.95), U)
-        @test !isempty(lower)
-        @test !isempty(upper)
-        @test minimum(Hu[lower]) > 1e-3
-        @test maximum(Hu[upper]) < -1e-3
+        lower_nodes = findall(<(0.05), u_nodes)
+        upper_nodes = findall(>(2.95), u_nodes)
+        @test !isempty(lower_nodes)
+        @test !isempty(upper_nodes)
+        @test minimum(control_stationarity[lower_nodes]) > 1e-3
+        @test maximum(control_stationarity[upper_nodes]) < -1e-3
 
-        analytic_lambda_h = g / ((3.0 - g) * (analytic.tf - analytic.ts))
-        @test maximum(abs.(d.lam[:, 1] .- analytic_lambda_h)) < 1e-2
-        @test maximum(d.lam[:, 1]) - minimum(d.lam[:, 1]) < 1e-6
+        analytic_costate_h = gravity / ((3.0 - gravity) * (analytic.tf - analytic.ts))
+        @test maximum(abs.(costate_nodes[:, 1] .- analytic_costate_h)) < 1e-2
+        @test maximum(costate_nodes[:, 1]) - minimum(costate_nodes[:, 1]) < 1e-6
     end
 end
