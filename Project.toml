@@ -1,7 +1,7 @@
 name = "RadauHP"
 uuid = "b1a7c3e2-4f5d-4e6a-9c8b-7d2e1f0a3b4c"
 authors = ["RadauHP contributors"]
-version = "0.1.0"
+version = "0.2.0"
 license = "MIT"
 
 [deps]
