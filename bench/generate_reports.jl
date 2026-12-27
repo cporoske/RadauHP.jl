@@ -86,9 +86,12 @@ for (key, fname, modsym, desc, ref_note) in EXAMPLES_REGISTRY
     #    (examples ship different tolerances; for example, moonLander inherits 1e-4 from GPOPS 5.1, which would stop at K=1 and not reflect solver capability).
     prob_hp = OCPProblem(name=prob.name, funcs=prob.funcs, limits=prob.limits, guess=prob.guess,
         autoscale=prob.autoscale, linkages=prob.linkages, derivatives=prob.derivatives,
-        mesh=MeshOptions(method=prob.mesh.method, tolerance=1e-8, iteration=10,
-                         nodes_min=prob.mesh.nodes_min, nodes_max=prob.mesh.nodes_max,
-                         splitmult=prob.mesh.splitmult, rho=prob.mesh.rho,
+        mesh=MeshOptions(refinement=prob.mesh.refinement, tolerance=1e-8,
+                         max_refinements=10,
+                         min_nodes_per_interval=prob.mesh.min_nodes_per_interval,
+                         max_nodes_per_interval=prob.mesh.max_nodes_per_interval,
+                         split_factor=prob.mesh.split_factor,
+                         ratio_threshold=prob.mesh.ratio_threshold,
                          legendre_control_decay=prob.mesh.legendre_control_decay))
     t_1 = time_ns()
     res_hp = solve(prob_hp; tol=1e-10, max_mesh_iter=10, max_iter=600)

@@ -14,43 +14,73 @@ export OCPProblem, PhaseLimits, PhaseGuess, MeshOptions, default_mesh,
        ocp_ifelse_lt, ocp_ifelse_ge
 
 """
-    MeshOptions(; tolerance=1e-3, iteration=10, nodes_min=4, nodes_max=12,
-                  splitmult=1.2, method=:hp_curvature, rho=2.0)
+    MeshOptions(; tolerance=1e-3, max_refinements=10,
+                  min_nodes_per_interval=4, max_nodes_per_interval=12,
+                  split_factor=1.2, refinement=:hp_curvature_uniform,
+                  ratio_threshold=2.0, legendre_control_decay=true)
 
-hp-adaptive mesh refinement options:
-- `method`:
-  - `:hp_curvature` (default, alias `:hp_gpops1`): Darby (2011) Sec. 5.3 curvature-ratio p/h criterion with uniform h-subdivision
-  - `:hp_darby2_cdf`:         Darby Sec. 5.3 verbatim (`whichstate` curvature + Eqs. 5-14 & 5-15 curvature-density CDF breakpoints)
-  - `:hp_darby2_cdf_maxcurv`: Enhanced Sec. 5.3 (max curvature-ratio across ALL state components to capture C⁰ velocity corners + CDF breakpoints)
-  - `:hp_residual_peak` (alias `:hp_darby1`): Darby Sec. 5.2 Algorithm 1 (state error + path constraint violation, β_i = e_i/ē < ρ, peak-point subdivision)
-  - `:ph_log` (alias `:ph_patterson`): Patterson (2015) p-then-h (`P_q = ceil(log_{N_q}(e_max/ϵ))`, split into `B_q = max(ceil(Ñ_q/N_min), 2)` subintervals of degree `N_min`)
-  - `:hp_legendre_decay` (alias `:hp_legendre`): Liu, Hager & Rao (2018) decay rate `σ` of Legendre coefficients (`σ > σ̄` -> p-refine; else h-refine) + degree reduction & interval merging
-  - `:hp_legendre_curvature` (alias `:hp_legendre_cdf`): Liu (2018) decay-rate criterion + multi-state max-curvature-density CDF breakpoint placement
+hp-adaptive mesh refinement options. Canonical `refinement` strategies:
+- `:hp_curvature_uniform` (default): Darby (2011) Sec. 5.3 curvature-ratio p/h
+  criterion with uniform h-subdivision.
+- `:hp_curvature_cdf`: single-state curvature ratio with curvature-density CDF
+  breakpoints (Darby Sec. 5.3.3, Eqs. 5-14 & 5-15).
+- `:hp_curvature_cdf_multistate`: take the maximum curvature ratio over **all**
+  state components, then place CDF breakpoints on the sharpest state. This
+  captures C⁰ velocity corners that the integrated position state hides.
+- `:hp_error_peaks`: Darby Sec. 5.2 Algorithm 1 using state-error and path
+  constraint error-to-mean ratios and peak-point subdivision.
+- `:p_then_h_log`: Patterson, Hager & Rao (2015) p-then-h strategy; grow degree
+  by `P_q = ceil(log_{N_q}(e_max/ϵ))` when within `max_nodes_per_interval`,
+  otherwise split uniformly with `N_min` nodes per interval.
+- `:hp_legendre_decay_uniform`: Liu, Hager & Rao (2018) Legendre decay-rate
+  criterion, uniform h-refinement, and degree reduction / interval merging.
+- `:hp_legendre_decay_cdf`: the same decay-rate criterion and mesh reduction,
+  with multi-state max-curvature-density CDF breakpoint placement.
+
+Unknown strategy names throw `ArgumentError`.
 """
-Base.@kwdef struct MeshOptions
-    tolerance::Float64 = 1e-3
-    iteration::Int = 10
-    nodes_min::Int = 4
-    nodes_max::Int = 12
-    splitmult::Float64 = 1.2
-    method::Symbol = :hp_curvature
-    rho::Float64 = 2.0
-    # :hp_legendre_decay / :hp_legendre_curvature: also measure the Legendre decay rate of the
-    # CONTROL (after PSOPT hp_refine.cxx). Catches bang-bang switches that the (integrated) states
-    # hide; costs a few more nodes on switching intervals. Set false to judge smoothness from the
-    # states alone (Liu 2018).
-    legendre_control_decay::Bool = true
+struct MeshOptions
+    tolerance::Float64
+    max_refinements::Int
+    min_nodes_per_interval::Int
+    max_nodes_per_interval::Int
+    split_factor::Float64
+    refinement::Symbol
+    ratio_threshold::Float64
+    # :hp_legendre_decay_uniform / :hp_legendre_decay_cdf: also measure the
+    # Legendre decay rate of the CONTROL (after PSOPT hp_refine.cxx). Catches
+    # bang-bang switches that the integrated states hide; costs a few more nodes
+    # on switching intervals. Set false to judge smoothness from the states alone.
+    legendre_control_decay::Bool
 end
 
-# Canonical names for the mesh-refinement strategies; older aliases are resolved in Refine.
-const MESH_METHOD_ALIASES = Dict{Symbol,Symbol}(
-    :hp_gpops1      => :hp_curvature,
-    :hp_darby1      => :hp_residual_peak,
-    :ph_patterson   => :ph_log,
-    :hp_legendre    => :hp_legendre_decay,
-    :hp_legendre_cdf => :hp_legendre_curvature,
+const MESH_REFINEMENT_METHODS = (
+    :hp_curvature_uniform,
+    :hp_curvature_cdf,
+    :hp_curvature_cdf_multistate,
+    :hp_error_peaks,
+    :p_then_h_log,
+    :hp_legendre_decay_uniform,
+    :hp_legendre_decay_cdf,
 )
-canonical_method(m::Symbol) = get(MESH_METHOD_ALIASES, m, m)
+
+function validate_refinement(refinement::Symbol)
+    refinement in MESH_REFINEMENT_METHODS ||
+        throw(ArgumentError("unknown mesh refinement strategy :$refinement; expected one of " *
+                            join(string.(MESH_REFINEMENT_METHODS), ", ", " and ")))
+    return refinement
+end
+
+function MeshOptions(; tolerance=1e-3, max_refinements=10,
+                     min_nodes_per_interval=4, max_nodes_per_interval=12,
+                     split_factor=1.2, refinement=:hp_curvature_uniform,
+                     ratio_threshold=2.0, legendre_control_decay=true)
+    refinement = validate_refinement(refinement)
+    return MeshOptions(Float64(tolerance), Int(max_refinements),
+                       Int(min_nodes_per_interval), Int(max_nodes_per_interval),
+                       Float64(split_factor), refinement, Float64(ratio_threshold),
+                       Bool(legendre_control_decay))
+end
 
 default_mesh() = MeshOptions()
 

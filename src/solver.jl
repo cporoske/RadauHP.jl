@@ -8,7 +8,7 @@ module Solver
 
 import CommonSolve: solve
 
-using ..Problem: OCPProblem, PhaseGuess
+using ..Problem: OCPProblem, PhaseGuess, validate_refinement
 using ..Sizes: PhaseSizes, get_sizes
 using ..Bounds: NLPBounds, get_bounds
 using ..Guess: get_guess
@@ -52,7 +52,8 @@ end
 
 """
     res = solve(prob; tol=1e-8, max_iter=3000, verbose=false,
-                max_mesh_iter=nothing, initial_nodes=nothing, warm_start=nothing)
+                max_mesh_iter=nothing, initial_nodes=nothing, warm_start=nothing,
+                mesh_refinement=nothing)
 
 Solve the optimal control problem `prob` with hp-adaptive mesh refinement.
 This method extends `CommonSolve.solve`.
@@ -66,7 +67,7 @@ function solve(prob::OCPProblem; tol::Float64=1e-8, max_iter::Int=3000,
                verbose::Bool=false, max_mesh_iter::Union{Nothing,Int}=nothing,
                initial_nodes::Union{Nothing,Int}=nothing,
                warm_start::Any=nothing,
-               mesh_method::Union{Nothing,Symbol}=nothing)
+               mesh_refinement::Union{Nothing,Symbol}=nothing)
     nodesPerInterval, meshPoints = _default_mesh(prob)
     if initial_nodes !== nothing
         for i in eachindex(nodesPerInterval)
@@ -75,8 +76,9 @@ function solve(prob::OCPProblem; tol::Float64=1e-8, max_iter::Int=3000,
         end
     end
     meshTol  = prob.mesh.tolerance
-    meshIter = max_mesh_iter === nothing ? prob.mesh.iteration : max_mesh_iter
-    m_method = mesh_method === nothing ? prob.mesh.method : mesh_method
+    meshIter = max_mesh_iter === nothing ? prob.mesh.max_refinements : max_mesh_iter
+    refinement = validate_refinement(
+        mesh_refinement === nothing ? prob.mesh.refinement : mesh_refinement)
 
     cur_prob = warm_start === nothing ? prob : _prob_with_solution_guess(prob, warm_start)
     history  = NamedTuple[]
@@ -92,7 +94,7 @@ function solve(prob::OCPProblem; tol::Float64=1e-8, max_iter::Int=3000,
 
     while !mesh_converged && igrid <= meshIter
         newNodes, newMesh, phase_converged =
-            refine_mesh(cur_prob, ps, bounds, res.solution, meshTol; method=m_method)
+            refine_mesh(cur_prob, ps, bounds, res.solution, meshTol; refinement=refinement)
         mesh_converged = all(phase_converged)
         if sum(sum.(newNodes)) > 2000
             @warn "Mesh refinement hit node cap (2000); stopping"

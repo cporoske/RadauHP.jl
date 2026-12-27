@@ -76,23 +76,23 @@ free-final-time transversality conditions rather than the running value of $H$.
 - **Costate recovery** via the transformed adjoint system; the Hamiltonian is
   available at every node for optimality checks.
 - **Seven interchangeable mesh-refinement strategies**, selected by
-  `MeshOptions(method = ...)`, all sharing one error estimator. Default is
-  `:hp_curvature` (Darby 2011). `:hp_legendre_decay` (Liu–Hager–Rao 2018) also
-  shrinks the mesh by degree reduction and interval merging.
+  `MeshOptions(refinement = ...)`, all sharing one error estimator. Default is
+  `:hp_curvature_uniform` (Darby 2011). `:hp_legendre_decay_uniform`
+  (Liu–Hager–Rao 2018) also shrinks the mesh by degree reduction and interval merging.
 - **26 benchmark problems** under `examples/`, from textbook (brachistochrone,
   Bryson–Denham) to 4-stage launch ascent and 3-D re-entry with heating limits.
 
 ## Mesh refinement
 
-| Method | Smoothness test | h-refinement | Mesh reduction |
+| Strategy | Smoothness test | h-refinement | Mesh reduction |
 |---|---|---|---|
-| `:hp_curvature` (default) | κ_max / κ̄ < ρ on max-error state | uniform split | — |
-| `:hp_darby2_cdf` | same, curvature-density CDF breakpoints | CDF of κ^(1/3) | — |
-| `:hp_darby2_cdf_maxcurv` | curvature over **all** states | CDF on sharpest state | — |
-| `:hp_residual_peak` | residual-to-mean ratio β < ρ | split at residual peaks | — |
-| `:ph_log` | try p first | split when predicted order exceeds N_max | — |
-| `:hp_legendre_decay` | Legendre coefficient decay rate σ > σ̄ | uniform | degree ↓, merge |
-| `:hp_legendre_curvature` | same | CDF on sharpest state | degree ↓, merge |
+| `:hp_curvature_uniform` (default) | κ_max / κ̄ < ρ on max-error state | uniform split | — |
+| `:hp_curvature_cdf` | same, curvature-density CDF breakpoints | CDF of κ^(1/3) | — |
+| `:hp_curvature_cdf_multistate` | curvature over **all** states | CDF on sharpest state | — |
+| `:hp_error_peaks` | error-to-mean ratio β < ρ | split at error peaks | — |
+| `:p_then_h_log` | try p first | split when predicted order exceeds N_max | — |
+| `:hp_legendre_decay_uniform` | Legendre coefficient decay rate σ > σ̄ | uniform | degree ↓, merge |
+| `:hp_legendre_decay_cdf` | same | CDF on sharpest state | degree ↓, merge |
 
 The full comparison on 14 problems is in [`docs/mesh_methods.md`](docs/mesh_methods.md).
 

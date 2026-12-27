@@ -284,7 +284,7 @@ function build()
         limits = [lim1, lim2, lim3, lim4],
         guess = [g1, g2, g3, g4],
         linkages = linkages,
-        mesh = MeshOptions(tolerance = 1e-5, iteration = 4, nodes_min = 4, nodes_max = 12),
+        mesh = MeshOptions(tolerance = 1e-5, max_refinements = 4, min_nodes_per_interval = 4, max_nodes_per_interval = 12),
     )
 end
 

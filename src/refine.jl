@@ -4,46 +4,48 @@
 Multi-strategy hp-adaptive mesh refinement engine. Seven strategies share one error
 estimator (the `(N_k+1)`-point LGR integration residual) and one p/h decision site; they
 differ only in how they (a) decide smooth vs. nonsmooth and (b) place breakpoints when
-splitting. Method symbols are canonical (`:hp_curvature`, ...); historical aliases such as
-`:hp_gpops1`, `:hp_darby1`, `:ph_patterson`, `:hp_legendre`, `:hp_legendre_cdf` are resolved
-via `Problem.canonical_method`.
+splitting. Strategy names are validated by `Problem.validate_refinement`.
 
-1. `:hp_curvature` (default):
+1. `:hp_curvature_uniform` (default):
    Darby (2011) Sec. 5.3 curvature-ratio p/h criterion (`r_k = κ_max / κ_mean < 2.0`)
    with uniform interval subdivision.
-2. `:hp_darby2_cdf`:
-   Darby Section 5.3 verbatim: curvature ratio of the single state `whichstate` with largest
+2. `:hp_curvature_cdf`:
+   Darby Section 5.3: curvature ratio of the single state `whichstate` with largest
    error, combined with Section 5.3.3 curvature-density CDF breakpoint placement
    (`ρ(τ) = c κ(τ)^(1/3)`, `F(τ_i) = (i-1)/n_k`, Eqs. 5-14 & 5-15).
-3. `:hp_darby2_cdf_maxcurv`:
-   Enhanced Section 5.3: evaluates curvature ratio across ALL state components in the interval
-   and uses the state with `max_s (κ_max^(s) / κ_mean^(s))` to drive the p/h decision and CDF
-   breakpoint placement (captures C⁰ velocity/rate corners in cascaded dynamics `ḣ = v, v̇ = a(u)`
-   where position `h` is C¹ smooth and damped by `(1 + v²)^1.5`).
-4. `:hp_residual_peak`:
+3. `:hp_curvature_cdf_multistate`:
+   Evaluates curvature ratio across ALL state components in the interval and uses
+   the state with `max_s (κ_max^(s) / κ_mean^(s))` to drive the p/h decision and CDF
+   breakpoint placement. This captures C⁰ velocity/rate corners in cascaded dynamics
+   `ḣ = v, v̇ = a(u)`, where position `h` is C¹ smooth and damped by `(1 + v²)^1.5`.
+4. `:hp_error_peaks`:
    Darby (2011) Sec. 5.2 Algorithm 1: evaluates both state errors `A^(k)` and path constraint
    violations `B^(k)` (Eq. 5-3) on the finer mesh; uses error-to-mean ratio
    `β_i = e_i / ē < ρ` (Eqs. 5-7 & 5-8) for p/h decision, and subdivides at local
    maxima of `β_i >= ρ` (or at the point of maximum path constraint violation).
-5. `:ph_log`:
-   Patterson, Hager & Rao (2015), p-then-h p-then-h adaptive mesh refinement:
+5. `:p_then_h_log`:
+   Patterson, Hager & Rao (2015), p-then-h adaptive mesh refinement:
    `P_q = ceil(log_{N_q}(e_max/ϵ))`, `Ñ_q = N_q + P_q` (Eq. 4-34); if `Ñ_q <= N_max`,
    p-refine to `Ñ_q`, else split uniformly into `B_q = max(ceil(Ñ_q / N_min), 2)`
    subintervals each with `N_min` collocation points (Eq. 4-35).
-6. `:hp_legendre_decay`:
+6. `:hp_legendre_decay_uniform`:
    Liu, Hager & Rao (2018, IEEE TCST) hp-Legendre adaptive mesh refinement:
    transforms state Lagrange interpolant to orthogonal Legendre basis `P_0...P_{N_k}` (Eq. 13),
    fits exponential decay rate `|â_i| ≈ c 10^(-σ i)` via least squares (Eq. 8); if `σ > σ̄`
    (default `σ̄ = 0.5`), p-refines via `N_k^(M+1) = ceil(N_k + log10(e_k/ϵ)/σ)` (Eq. 33),
-   else h-refines into `H_k = ceil(Ñ_k / N_k)` subintervals where `Ñ_k = N_k + log10(e_k/ϵ)/σ̄`
-   (Eqs. 34-35), plus Mesh Size Reduction (degree reduction & adjacent interval merging) on
-   intervals satisfying `e_k <= ϵ` (Section V-C / Fig. 4).
+   else h-refines into `H_k = ceil(Ñ_k / N_k)` uniform subintervals where
+   `Ñ_k = N_k + log10(e_k/ϵ)/σ̄` (Eqs. 34-35), plus Mesh Size Reduction (degree
+   reduction & adjacent interval merging) on intervals satisfying `e_k <= ϵ`
+   (Section V-C / Fig. 4).
+7. `:hp_legendre_decay_cdf`:
+   The Liu et al. decay-rate criterion with multi-state max-curvature-density CDF
+   breakpoint placement, plus the same degree reduction and interval merging.
 """
 module Refine
 
 using LinearAlgebra
 using SparseArrays
-using ..Problem: OCPProblem, MeshOptions, canonical_method
+using ..Problem: OCPProblem, MeshOptions, validate_refinement
 
 using ..Problem: OCPProblem
 using ..Sizes: PhaseSizes
@@ -54,7 +56,7 @@ export refine_mesh, solution_error
 
 """
     (nodesPerInterval_new, meshPoints_new, phase_converged) =
-        refine_mesh(prob, ps, bounds, sol, tol; method=prob.mesh.method)
+        refine_mesh(prob, ps, bounds, sol, tol; refinement=prob.mesh.refinement)
 
 Evaluate per-interval errors across all phases and return the updated mesh
 `(newNodes, newMesh, phase_converged)` where `phase_converged[i]::Bool` is `true`
@@ -62,26 +64,26 @@ when all intervals in phase `i` satisfy `tol`.
 """
 function refine_mesh(prob::OCPProblem, ps::PhaseSizes, bounds::NLPBounds,
                      sol::Vector{NamedTuple}, tol::Float64;
-                     method::Symbol=prob.mesh.method)
-    method = canonical_method(method)   # accept historical aliases (:hp_gpops1, :ph_patterson, ...)
+                     refinement::Symbol=prob.mesh.refinement)
+    strategy = validate_refinement(refinement)
     np = ps.numphases
     newNodes        = Vector{Vector{Int}}(undef, np)
     newMesh         = Vector{Vector{Float64}}(undef, np)
     phase_converged = Vector{Bool}(undef, np)
     for i in 1:np
         newNodes[i], newMesh[i], phase_converged[i] =
-            _refine_phase(prob, ps, sol, i, tol, method)
+            _refine_phase(prob, ps, sol, i, tol, strategy)
     end
     return newNodes, newMesh, phase_converged
 end
 
 function _refine_phase(prob::OCPProblem, ps::PhaseSizes, sol::Vector{NamedTuple},
-                       iphase::Int, tol::Float64, method::Symbol)
+                       iphase::Int, tol::Float64, strategy::Symbol)
     m         = prob.mesh
-    nodesMin  = m.nodes_min
-    nodesMax  = m.nodes_max
-    splitmult = m.splitmult
-    rho_thresh = m.rho
+    nodesMin  = m.min_nodes_per_interval
+    nodesMax  = m.max_nodes_per_interval
+    split_factor = m.split_factor
+    ratio_threshold = m.ratio_threshold
 
     nodesPerInterval = ps.nodesPerInterval[iphase]
     meshPoints       = ps.meshPoints[iphase]
@@ -110,10 +112,11 @@ function _refine_phase(prob::OCPProblem, ps::PhaseSizes, sol::Vector{NamedTuple}
         max_path_err  = isempty(segPathErr) ? 0.0 : maximum(segPathErr)
         # Darby Algorithm 1 (Section 5.2) checks both state and path constraint errors;
         # Section 5.3 algorithms check state integration errors.
-        maxerr = (method == :hp_residual_peak) ? max(max_state_err, max_path_err) : max_state_err
+        maxerr = (strategy == :hp_error_peaks) ? max(max_state_err, max_path_err) : max_state_err
 
         if maxerr <= tol
-            if (method == :hp_legendre_decay || method == :hp_legendre_curvature) && modified
+            if (strategy == :hp_legendre_decay_uniform ||
+                strategy == :hp_legendre_decay_cdf) && modified
                 cur_s_range = ps.rpm_data[iphase].seg_state_ranges[seg]
                 t_seg = @view sol[iphase].time[cur_s_range]
                 Y_seg = @view sol[iphase].state[cur_s_range, :]
@@ -134,10 +137,10 @@ function _refine_phase(prob::OCPProblem, ps::PhaseSizes, sol::Vector{NamedTuple}
             maxerr = 10.0 * tol
         end
         logdiff     = max(0, ceil(Int, log10(maxerr / tol)))
-        numbreaks   = max(2, ceil(Int, splitmult * logdiff))
+        numbreaks   = max(2, ceil(Int, split_factor * logdiff))
         globalnodes = clamp(nodesCurr + logdiff, nodesMin, nodesMax)
 
-        if method == :hp_legendre_decay || method == :hp_legendre_curvature
+        if strategy == :hp_legendre_decay_uniform || strategy == :hp_legendre_decay_cdf
             # ---- Liu, Hager & Rao (2018, IEEE TCST) Section V: hp-Legendre (+ optional CDF) ----
             cur_s_range = ps.rpm_data[iphase].seg_state_ranges[seg]
             t_seg       = @view sol[iphase].time[cur_s_range]
@@ -169,7 +172,7 @@ function _refine_phase(prob::OCPProblem, ps::PhaseSizes, sol::Vector{NamedTuple}
                 # Section V-B Eqs. (34)-(35): nonsmooth -> h-refinement
                 N_tilde = nodesCurr + log10_ratio / sigma_bar
                 Hk      = max(2, ceil(Int, N_tilde / nodesCurr))
-                if method == :hp_legendre_curvature
+                if strategy == :hp_legendre_decay_cdf
                     # Hybrid: use multi-state max curvature-ratio CDF to place the Hk breakpoints
                     curv, tau_grid, kappa_vec = _curvature_profile(t_seg, @view(Y_seg[:, whichstate]))
                     for s_idx in 1:size(Y_seg, 2)
@@ -188,8 +191,8 @@ function _refine_phase(prob::OCPProblem, ps::PhaseSizes, sol::Vector{NamedTuple}
                     push!(seg_conv_idx, 0)
                 end
             end
-        elseif method == :ph_log
-            # ---- Patterson (2013) Section 4.4: p-then-h Adaptive Mesh Refinement ----
+        elseif strategy == :p_then_h_log
+            # ---- Patterson, Hager & Rao (2015): p-then-h Adaptive Mesh Refinement ----
             Pq = max(1, ceil(Int, log(maxerr / tol) / log(max(nodesCurr, 2))))   # Eq. (4-34)
             N_tilde = nodesCurr + Pq
             if N_tilde <= nodesMax
@@ -205,14 +208,14 @@ function _refine_phase(prob::OCPProblem, ps::PhaseSizes, sol::Vector{NamedTuple}
                     push!(newMeshPts, sub_breaks[k + 1])
                 end
             end
-        elseif method == :hp_residual_peak
+        elseif strategy == :hp_error_peaks
             # ---- Section 5.2: hp-Mesh Refinement Algorithm 1 ----
             # If path constraint violation dominates, subdivide at max path violation point
             if max_path_err > tol && max_path_err >= max_state_err
                 which_p  = argmax(vec(maximum(segPathErr, dims=1)))
                 p_col    = @view segPathErr[:, which_p]
                 s_seg_r  = @view psd_plus.Points[r_range]
-                sub_breaks = _darby1_peak_breaks(s0, sf, s_seg_r, p_col, rho_thresh)
+                sub_breaks = _error_peak_breaks(s0, sf, s_seg_r, p_col, ratio_threshold)
                 nb = length(sub_breaks) - 1
                 sub_nodes = clamp(max(nodesMin, ceil(Int, nodesCurr / nb)), nodesMin, nodesMax)
                 for k in 1:nb
@@ -226,14 +229,14 @@ function _refine_phase(prob::OCPProblem, ps::PhaseSizes, sol::Vector{NamedTuple}
                 e_mean     = sum(e_col) / max(length(e_col), 1)
                 beta_max   = e_mean > 1e-15 ? (maximum(e_col) / e_mean) : 1.0
 
-                if nodesCurr < nodesMax && (beta_max < rho_thresh || nodesCurr <= nodesMin)
+                if nodesCurr < nodesMax && (beta_max < ratio_threshold || nodesCurr <= nodesMin)
                     # All β_i < ρ -> p-refinement: increase polynomial degree
                     push!(newNodes, globalnodes)
                     push!(newMeshPts, sf)
                 else
                     # Some β_i >= ρ or at nodesMax -> h-refinement at local maxima of β >= ρ
                     s_seg = @view s_fine_all[s_range]
-                    sub_breaks = _darby1_peak_breaks(s0, sf, s_seg, e_col, rho_thresh)
+                    sub_breaks = _error_peak_breaks(s0, sf, s_seg, e_col, ratio_threshold)
                     nb = length(sub_breaks) - 1
                     sub_nodes = clamp(max(nodesMin, ceil(Int, nodesCurr / nb)), nodesMin, nodesMax)
                     for k in 1:nb
@@ -243,13 +246,13 @@ function _refine_phase(prob::OCPProblem, ps::PhaseSizes, sol::Vector{NamedTuple}
                 end
             end
         else
-            # ---- Section 5.3: hp-Mesh Refinement Algorithm 2 (:hp_curvature, :hp_darby2_cdf, :hp_darby2_cdf_maxcurv) ----
+            # ---- Section 5.3: hp-Mesh Refinement Algorithm 2 ----
             whichstate  = argmax(vec(maximum(intervalErr, dims=1)))
             cur_s_range = ps.rpm_data[iphase].seg_state_ranges[seg]
             t_seg       = @view sol[iphase].time[cur_s_range]
             x_seg       = @view sol[iphase].state[cur_s_range, whichstate]
             curv, tau_grid, kappa_vec = _curvature_profile(t_seg, x_seg)
-            if method == :hp_darby2_cdf_maxcurv
+            if strategy == :hp_curvature_cdf_multistate
                 # Enhanced: scan all state components so C⁰ velocity/rate corners are captured
                 # even when integral error is largest on the C¹ position state.
                 for s_idx in 1:size(sol[iphase].state, 2)
@@ -260,13 +263,14 @@ function _refine_phase(prob::OCPProblem, ps::PhaseSizes, sol::Vector{NamedTuple}
                 end
             end
 
-            if nodesCurr < nodesMax && (curv < rho_thresh || nodesCurr <= nodesMin)
+            if nodesCurr < nodesMax && (curv < ratio_threshold || nodesCurr <= nodesMin)
                 # p-refinement: increase polynomial degree in this interval
                 push!(newNodes, globalnodes)
                 push!(newMeshPts, sf)
             else
-                # h-refinement: uniform (:hp_curvature) vs curvature-density CDF (:hp_darby2_cdf / :hp_darby2_cdf_maxcurv)
-                sub_breaks = (method == :hp_darby2_cdf || method == :hp_darby2_cdf_maxcurv) ?
+                # h-refinement: uniform curvature-ratio strategy vs curvature-density CDF
+                sub_breaks = (strategy == :hp_curvature_cdf ||
+                              strategy == :hp_curvature_cdf_multistate) ?
                     _curvature_cdf_breaks(s0, sf, tau_grid, kappa_vec, numbreaks) :
                     collect(range(s0, sf, length=numbreaks + 1))
                 sub_nodes = clamp(max(nodesMin, ceil(Int, nodesCurr / numbreaks)), nodesMin, nodesMax)
@@ -281,7 +285,7 @@ function _refine_phase(prob::OCPProblem, ps::PhaseSizes, sol::Vector{NamedTuple}
     if !modified
         return copy(nodesPerInterval), copy(meshPoints), true
     else
-        if method == :hp_legendre_decay || method == :hp_legendre_curvature
+        if strategy == :hp_legendre_decay_uniform || strategy == :hp_legendre_decay_cdf
             newNodes, newMeshPts = _legendre_merge_intervals(
                 newNodes, newMeshPts, seg_conv_idx, ps, sol, iphase, state_beta, tol, nodesMin
             )
@@ -396,8 +400,8 @@ function _solution_and_path_error(prob::OCPProblem, ps::PhaseSizes,
 end
 
 # Darby Section 5.2.2 (Fig. 5-1): subdivide at local maxima of β >= ρ (with minimum spacing guard)
-function _darby1_peak_breaks(s0::Float64, sf::Float64, s_pts::AbstractVector{Float64},
-                             e_vec::AbstractVector{Float64}, rho_thresh::Float64)
+function _error_peak_breaks(s0::Float64, sf::Float64, s_pts::AbstractVector{Float64},
+                            e_vec::AbstractVector{Float64}, ratio_threshold::Float64)
     L = length(e_vec)
     e_mean = sum(e_vec) / max(L, 1)
     if L < 3 || e_mean <= 1e-15
@@ -408,7 +412,7 @@ function _darby1_peak_breaks(s0::Float64, sf::Float64, s_pts::AbstractVector{Flo
 
     for k in 2:(L - 1)
         beta_k = e_vec[k] / e_mean
-        if beta_k >= rho_thresh && e_vec[k] >= e_vec[k - 1] && e_vec[k] >= e_vec[k + 1]
+        if beta_k >= ratio_threshold && e_vec[k] >= e_vec[k - 1] && e_vec[k] >= e_vec[k + 1]
             cand = s_pts[k]
             if (cand - s0 >= min_gap) && (sf - cand >= min_gap)
                 if isempty(peaks) || (cand - peaks[end] >= min_gap)
