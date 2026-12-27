@@ -9,7 +9,7 @@ Features
   static parameters, and automatic scaling.
 - Costate (covector) recovery and Hamiltonian evaluation via the transformed adjoint system.
 - Seven interchangeable mesh-refinement strategies (Darby 2011, Patterson 2015, Liu 2018,
-  and hybrids), selected with `MeshOptions(method = ...)`.
+  and hybrids), selected with `MeshOptions(refinement = ...)`.
 - 26 benchmark problems under `examples/`.
 
 Quick start

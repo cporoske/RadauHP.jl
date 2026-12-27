@@ -39,6 +39,16 @@ end
 
 include("pmp.jl")
 
+@testset "Mesh refinement options" begin
+    refinements = RadauHP.Problem.MESH_REFINEMENT_METHODS
+    @test length(refinements) == 7
+    for refinement in refinements
+        @test MeshOptions(refinement=refinement).refinement === refinement
+    end
+    @test MeshOptions().refinement === :hp_curvature_uniform
+    @test_throws ArgumentError MeshOptions(refinement=:not_a_refinement_strategy)
+end
+
 @testset "RadauHP solver core — all registered examples" begin
     @testset "Core LGR Quadrature & Spectral Differentiation" begin
         @test RadauHP.solve === CommonSolve.solve

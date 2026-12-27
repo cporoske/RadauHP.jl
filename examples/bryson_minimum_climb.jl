@@ -135,7 +135,7 @@ function build()
         limits = limits,
         guess = guess,
         autoscale = true,
-        mesh = MeshOptions(tolerance = 1e-4, iteration = 6, nodes_min = 4, nodes_max = 12),
+        mesh = MeshOptions(tolerance = 1e-4, max_refinements = 6, min_nodes_per_interval = 4, max_nodes_per_interval = 12),
     )
 end
 

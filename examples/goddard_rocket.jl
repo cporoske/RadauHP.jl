@@ -112,7 +112,7 @@ function build()
         guess = [g1, g2, g3],
         linkages = linkages,
         autoscale = true,
-        mesh = MeshOptions(tolerance = 1e-5, iteration = 6, nodes_min = 4, nodes_max = 12),
+        mesh = MeshOptions(tolerance = 1e-5, max_refinements = 6, min_nodes_per_interval = 4, max_nodes_per_interval = 12),
     )
 end
 

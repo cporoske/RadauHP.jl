@@ -44,7 +44,7 @@ function build()
         funcs = (dae = dae, cost = cost),
         limits = limits,
         guess = guess,
-        mesh = MeshOptions(tolerance = 1e-6, iteration = 10, nodes_min = 4, nodes_max = 10),
+        mesh = MeshOptions(tolerance = 1e-6, max_refinements = 10, min_nodes_per_interval = 4, max_nodes_per_interval = 10),
     )
 end
 
