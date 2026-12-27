@@ -3,7 +3,7 @@
 
 Problem definition types and user-function helpers (`OCPProblem`, `PhaseLimits`,
 `PhaseGuess`, `MeshOptions`). The field layout follows the GPOPS-family `setup`
-conventions (`limits`, `guess`, `funcs`, `linkages`, `mesh`, `autoscale`, `derivatives`)
+conventions (`limits`, `guess`, `funcs`, `linkages`, `mesh`, `autoscale`)
 so existing formulations port over directly.
 """
 module Problem
@@ -38,6 +38,10 @@ hp-adaptive mesh refinement options. Canonical `refinement` strategies:
   with multi-state max-curvature-density CDF breakpoint placement.
 
 Unknown strategy names throw `ArgumentError`.
+
+When a phase supplies no initial mesh, the solver starts with one interval and
+`max_nodes_per_interval` LGR nodes. An explicit `solve(...; initial_nodes=...)`
+overrides that default.
 """
 struct MeshOptions
     tolerance::Float64
@@ -75,10 +79,29 @@ function MeshOptions(; tolerance=1e-3, max_refinements=10,
                      min_nodes_per_interval=4, max_nodes_per_interval=12,
                      split_factor=1.2, refinement=:hp_curvature_uniform,
                      ratio_threshold=2.0, legendre_control_decay=true)
+    tolerance = Float64(tolerance)
+    max_refinements = Int(max_refinements)
+    min_nodes_per_interval = Int(min_nodes_per_interval)
+    max_nodes_per_interval = Int(max_nodes_per_interval)
+    split_factor = Float64(split_factor)
+    ratio_threshold = Float64(ratio_threshold)
+    isfinite(tolerance) && tolerance > 0 ||
+        throw(ArgumentError("MeshOptions.tolerance must be finite and positive; got $tolerance"))
+    max_refinements >= 0 ||
+        throw(ArgumentError("MeshOptions.max_refinements must be nonnegative; got $max_refinements"))
+    min_nodes_per_interval >= 2 ||
+        throw(ArgumentError("MeshOptions.min_nodes_per_interval must be at least 2; got $min_nodes_per_interval"))
+    max_nodes_per_interval >= min_nodes_per_interval ||
+        throw(ArgumentError("MeshOptions.max_nodes_per_interval must be at least min_nodes_per_interval " *
+                            "($min_nodes_per_interval); got $max_nodes_per_interval"))
+    isfinite(split_factor) && split_factor > 0 ||
+        throw(ArgumentError("MeshOptions.split_factor must be finite and positive; got $split_factor"))
+    isfinite(ratio_threshold) && ratio_threshold > 0 ||
+        throw(ArgumentError("MeshOptions.ratio_threshold must be finite and positive; got $ratio_threshold"))
     refinement = validate_refinement(refinement)
-    return MeshOptions(Float64(tolerance), Int(max_refinements),
-                       Int(min_nodes_per_interval), Int(max_nodes_per_interval),
-                       Float64(split_factor), refinement, Float64(ratio_threshold),
+    return MeshOptions(tolerance, max_refinements,
+                       min_nodes_per_interval, max_nodes_per_interval,
+                       split_factor, refinement, ratio_threshold,
                        Bool(legendre_control_decay))
 end
 
@@ -134,14 +157,13 @@ Base.@kwdef struct PhaseGuess
 end
 
 """
-    OCPProblem(; name, funcs, limits, guess, mesh, derivatives, autoscale, linkages)
+    OCPProblem(; name, funcs, limits, guess, mesh, autoscale, linkages)
 
 Top-level optimal control problem definition:
 - `funcs`: NamedTuple `(dae=..., cost=..., event=..., link=...)` (`event` and `link` optional)
 - `limits`: `Vector{PhaseLimits}`
 - `guess`: `Vector{PhaseGuess}`
 - `mesh`: `MeshOptions`
-- `derivatives`: `:finite_difference` | `:forward_ad` | `:complex`
 - `autoscale`: `Bool`
 - `linkages`: Vector of NamedTuples `(left_phase=..., right_phase=..., min=[...], max=[...])`
 """
@@ -151,7 +173,6 @@ Base.@kwdef struct OCPProblem
     limits::Vector{PhaseLimits}
     guess::Vector{PhaseGuess}
     mesh::MeshOptions = default_mesh()
-    derivatives::Symbol = :finite_difference
     autoscale::Bool = false
     linkages::Vector{<:NamedTuple} = NamedTuple[]
 end

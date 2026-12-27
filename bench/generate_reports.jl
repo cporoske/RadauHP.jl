@@ -85,7 +85,7 @@ for (key, fname, modsym, desc, ref_note) in EXAMPLES_REGISTRY
     # 3. Measure the hp-adaptive solve. Use tolerance=1e-8 and at most 10 iterations for all examples so accuracy columns are comparable
     #    (examples ship different tolerances; for example, moonLander inherits 1e-4 from GPOPS 5.1, which would stop at K=1 and not reflect solver capability).
     prob_hp = OCPProblem(name=prob.name, funcs=prob.funcs, limits=prob.limits, guess=prob.guess,
-        autoscale=prob.autoscale, linkages=prob.linkages, derivatives=prob.derivatives,
+        autoscale=prob.autoscale, linkages=prob.linkages,
         mesh=MeshOptions(refinement=prob.mesh.refinement, tolerance=1e-8,
                          max_refinements=10,
                          min_nodes_per_interval=prob.mesh.min_nodes_per_interval,

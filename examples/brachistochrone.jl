@@ -53,7 +53,6 @@ function build()
         limits=limits,
         guess=guess,
         mesh=MeshOptions(tolerance=1e-6, max_refinements=20, min_nodes_per_interval=4, max_nodes_per_interval=12),
-        derivatives=:finite_difference,
     )
 end
 

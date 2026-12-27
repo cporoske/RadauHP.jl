@@ -47,6 +47,43 @@ include("pmp.jl")
     end
     @test MeshOptions().refinement === :hp_curvature_uniform
     @test_throws ArgumentError MeshOptions(refinement=:not_a_refinement_strategy)
+    @test_throws ArgumentError MeshOptions(tolerance=0.0)
+    @test_throws ArgumentError MeshOptions(tolerance=NaN)
+    @test_throws ArgumentError MeshOptions(max_refinements=-1)
+    @test_throws ArgumentError MeshOptions(min_nodes_per_interval=1)
+    @test_throws ArgumentError MeshOptions(min_nodes_per_interval=10,
+                                           max_nodes_per_interval=9)
+    @test_throws ArgumentError MeshOptions(split_factor=0.0)
+    @test_throws ArgumentError MeshOptions(ratio_threshold=-1.0)
+end
+
+@testset "Solver configuration and diagnostics" begin
+    prob = Brachistochrone.build()
+    nodes_per_interval, _ = RadauHP.Solver._default_mesh(prob)
+    @test nodes_per_interval == [[prob.mesh.max_nodes_per_interval]]
+
+    @test_throws ArgumentError solve(prob; tol=0.0, max_mesh_iter=0)
+    @test_throws ArgumentError solve(prob; max_iter=-1, max_mesh_iter=0)
+    @test_throws ArgumentError solve(prob; max_mesh_iter=-1)
+    @test_throws ArgumentError solve(prob; initial_nodes=1, max_mesh_iter=0)
+    @test_throws ArgumentError solve(prob; hessian=:unknown, max_mesh_iter=0)
+    @test_throws ArgumentError solve(prob; max_mesh_iter=0,
+                                     ipopt_options=(tol=1e-6,))
+
+    res = solve(prob; tol=1e-6, initial_nodes=6, max_mesh_iter=0, max_iter=400,
+                hessian=:exact, ipopt_options=(mu_strategy="adaptive",))
+    @test res.status == :optimal
+    entry = res.mesh_history[end]
+    @test entry.iterations == res.nlp.iterations
+    @test entry.num_variables == length(res.nlp.x)
+    @test entry.num_constraints > 0
+    @test entry.nlp_time_ms >= 0.0
+    @test entry.elapsed_ms >= entry.nlp_time_ms
+    @test entry.raw_status == res.nlp.raw_status
+
+    limited = solve(prob; tol=1e-6, initial_nodes=6, max_mesh_iter=0,
+                    max_iter=400, hessian=:limited_memory)
+    @test limited.status == :optimal
 end
 
 @testset "RadauHP solver core — all registered examples" begin
