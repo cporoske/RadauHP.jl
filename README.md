@@ -50,6 +50,24 @@ res.mesh_history  # one entry per refinement iteration
 `state_min` / `state_max` are `nstates × 3` — initial, path and terminal bounds. A
 two-row `guess` is enough; it is interpolated onto the collocation points.
 
+## Solver configuration
+
+- `solve(...; tol, max_iter)` controls the Ipopt NLP tolerance and iteration limit.
+  Mesh accuracy is controlled separately by `prob.mesh.tolerance`.
+- `max_mesh_iter` and `mesh_refinement` override `prob.mesh.max_refinements` and
+  `prob.mesh.refinement` for one solve.
+- Without a phase-specific initial mesh, the solver starts with one interval and
+  `prob.mesh.max_nodes_per_interval` nodes. `solve(...; initial_nodes = ...)`
+  explicitly overrides this default for debugging or parameter studies.
+- `hessian = :exact` (default) uses the exact Hessian; `hessian = :limited_memory`
+  selects Ipopt's L-BFGS approximation.
+- Extra Ipopt options can be passed as a `NamedTuple`, for example
+  `solve(prob; ipopt_options = (mu_strategy = "adaptive", max_cpu_time = 60.0))`.
+  `tol`, `max_iter`, `print_level`, `sb`, and `hessian_approximation` are reserved
+  for the dedicated solver keywords.
+- Each `res.mesh_history` entry records `iterations`, `elapsed_ms`, `nlp_time_ms`,
+  `num_variables`, `num_constraints`, and `raw_status` for that mesh.
+
 ## PMP sign convention
 
 Costates and Hamiltonians follow the standard minimization convention
@@ -98,11 +116,12 @@ The full comparison on 14 problems is in [`docs/mesh_methods.md`](docs/mesh_meth
 
 ## Results
 
-All 26 examples reach `optimal`. Under a uniform mesh tolerance of `1e-8`, 16 converge
-to tolerance, 7 reach practical accuracy (≤ 1e-7) within the iteration budget, and 2
-are flagged for reasons that are properties of the problem class rather than the
-solver — a singular arc (`catalystMixing`) and an error-estimate singularity under the
-infinite-horizon map (`infHorizon`). Both are analysed in
+Under a uniform mesh tolerance of `1e-8`, 15 examples converge to tolerance, 8 reach
+practical accuracy (≤ 1e-7) within the iteration budget, and 3 are flagged:
+`catalystMixing` (a singular arc), `infHorizon` (an error-estimate singularity under
+the infinite-horizon map, which reports `failed` although its objective is exact),
+and `leeBioreactor` (a warning at `1.4e-7`). The singular-arc and estimator-singular
+cases are analysed in
 [`docs/examples_report.md`](docs/examples_report.md). Timings are in
 [`docs/benchmarks.md`](docs/benchmarks.md).
 

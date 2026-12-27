@@ -20,6 +20,27 @@ using ..Bounds: NLPBounds
 
 export solve_nlp, NLPResult
 
+const _HESSIAN_APPROXIMATIONS = Dict{Symbol,String}(
+    :exact => "exact",
+    :limited_memory => "limited-memory",
+)
+const _RESERVED_IPOPT_OPTIONS = (:tol, :max_iter, :print_level, :sb,
+                                 :hessian_approximation)
+
+function _validate_hessian(hessian::Symbol)
+    haskey(_HESSIAN_APPROXIMATIONS, hessian) ||
+        throw(ArgumentError("unknown hessian setting :$hessian; expected :exact or :limited_memory"))
+    return hessian
+end
+
+function _validate_ipopt_options(ipopt_options::NamedTuple)
+    for key in keys(ipopt_options)
+        key in _RESERVED_IPOPT_OPTIONS &&
+            throw(ArgumentError("ipopt_options cannot set `$key`; use the dedicated solver keyword"))
+    end
+    return ipopt_options
+end
+
 struct NLPResult
     status::Symbol
     objective::Float64
@@ -28,23 +49,32 @@ struct NLPResult
     iterations::Int
     constraint_violation::Float64
     raw_status::String
+    num_variables::Int
+    num_constraints::Int
+    solve_time_ms::Float64
 end
 
 """
-    res = solve_nlp(prob, ps, bounds, x0; tol=1e-8, max_iter=3000, print_level=0)
+    res = solve_nlp(prob, ps, bounds, x0; tol=1e-8, max_iter=3000, print_level=0,
+                    hessian=:exact, ipopt_options=NamedTuple())
 
 Build and solve the transcribed NLP on the mesh described by `ps`.
 """
 function solve_nlp(prob::OCPProblem, ps::PhaseSizes, bounds::NLPBounds, x0::Vector{Float64};
-                   tol::Float64=1e-8, max_iter::Int=3000, print_level::Int=0)
+                   tol::Float64=1e-8, max_iter::Int=3000, print_level::Int=0,
+                   hessian::Symbol=:exact,
+                   ipopt_options::NamedTuple=NamedTuple())
+    _validate_hessian(hessian)
+    _validate_ipopt_options(ipopt_options)
     np = ps.numphases
     model = Model(Ipopt.Optimizer)
     set_optimizer_attribute(model, "tol", tol)
     set_optimizer_attribute(model, "max_iter", max_iter)
     set_optimizer_attribute(model, "print_level", print_level)
     set_optimizer_attribute(model, "sb", "yes")
-    if prob.derivatives == :forward_ad
-        set_optimizer_attribute(model, "hessian_approximation", "limited-memory")
+    set_optimizer_attribute(model, "hessian_approximation", _HESSIAN_APPROXIMATIONS[hessian])
+    for (key, value) in pairs(ipopt_options)
+        set_optimizer_attribute(model, String(key), value)
     end
 
     # --- Scaling helpers (GPOPS-II gpopsScalesFromBounds.m / gpopsRandomGrd.m) ---
@@ -316,7 +346,9 @@ end
     end
 
     @objective(model, Min, cost_expr)
+    optimize_start = time_ns()
     optimize!(model)
+    solve_time_ms = (time_ns() - optimize_start) / 1e6
 
     status = _map_status(termination_status(model))
     xval   = value.(x)
@@ -324,8 +356,11 @@ end
     iters  = try MOI.get(model, MOI.BarrierIterations()) catch; -1 end
     viol   = _constraint_violation(prob, ps, bounds, xval)
     mult_g = has_duals(model) ? [dual(defect_cons[k]) / defect_scales[k] for k in eachindex(defect_cons)] : Float64[]
+    num_constraints = JuMP.num_constraints(model; count_variable_in_set_constraints=false)
 
-    return NLPResult(status, obj, xval, mult_g, iters, viol, string(termination_status(model)))
+    return NLPResult(status, obj, xval, mult_g, iters, viol,
+                     string(termination_status(model)), bounds.numvars,
+                     num_constraints, solve_time_ms)
 end
 
 function _map_status(ts)

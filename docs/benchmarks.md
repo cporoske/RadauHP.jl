@@ -6,31 +6,31 @@ The accuracy column is the final-mesh maximum relative state error under a unifo
 
 | Example | Phases / states / controls | Transcription | DAE eval | Single-mesh solve | hp solve | J* | hp accuracy (K/N) |
 |---|---|---:|---:|---:|---:|---:|---|
-| `brachistochrone` | 1 / 3 / 1 | 0.157 ms | 1.03 µs | 13.01 ms | 54.34 ms | 0.81647 | 6.5e-13 (1/20) |
-| `brysonDenham` | 1 / 3 / 1 | 0.027 ms | 0.86 µs | 12.95 ms | 158.40 ms | 4 | 5.8e-10 (6/24) |
-| `brysonMaxrange` | 1 / 3 / 2 | 0.013 ms | 0.98 µs | 10.80 ms | 24.52 ms | -1.71231 | 2.4e-09 (5/35) |
-| `brysonMinimumClimb` | 1 / 4 / 1 | 0.025 ms | 2.68 µs | 57.66 ms | 5304.54 ms | 146.493 | ≈8.8e-09 (46/247) |
-| `catalystMixing` | 1 / 2 / 1 | 0.025 ms | 0.91 µs | 23.48 ms | 7288.60 ms | -0.0480611 | — singular arc |
-| `chemicalProcess` | 1 / 2 / 1 | 0.025 ms | 0.84 µs | 6.86 ms | 7.16 ms | 0.273952 | 4.9e-11 (1/20) |
-| `dynamicSoaring` | 1 / 6 / 2 | 0.041 ms | 2.20 µs | 61.36 ms | 2843.96 ms | 0.446095 | ≈5.8e-08 (35/207) |
-| `goddardRocket` | 3 / 9 / 3 | 0.067 ms | 1.02 µs | 29.00 ms | 35.34 ms | -18550.9 | 2.9e-13 (1/20) |
-| `hohmannTransfer` | 1 / 6 / 0 | 0.028 ms | 1.26 µs | 81.29 ms | 104.85 ms | 6692.96 | 7.0e-15 (1/20) |
-| `hyperSensitive` | 1 / 1 / 1 | 0.024 ms | 0.82 µs | 7.79 ms | 133.01 ms | 1.33081 | 6.8e-09 (56/266) |
-| `infHorizon` | 1 / 1 / 1 | 0.014 ms | 0.84 µs | 5.60 ms | 489.61 ms | 0.579958 | — estimator singular |
-| `launch` | 4 / 28 / 12 | 0.039 ms | 1.97 µs | 258.05 ms | 566.23 ms | -0.024978 | 5.3e-09 (3/18) |
-| `leeBioreactor` | 1 / 9 / 2 | 0.026 ms | 1.85 µs | 142.30 ms | 20191.61 ms | -6.15031 | ⚠1.4e-07 (29/182) |
-| `linearTangentSteering` | 1 / 4 / 2 | 0.026 ms | 1.05 µs | 14.88 ms | 15.67 ms | 0.554571 | 1.6e-09 (1/20) |
-| `minimumClimb` | 1 / 3 / 1 | 0.025 ms | 2.14 µs | 29.23 ms | 3354.03 ms | 171.071 | ≈9.1e-09 (42/234) |
-| `moonLander` | 1 / 2 / 1 | 0.026 ms | 122.26 µs | 6.35 ms | 89.90 ms | 8.7831 | ≈3.8e-09 (14/56) |
-| `orbitRaisingMaxRadius` | 1 / 4 / 2 | 0.026 ms | 1.30 µs | 37.14 ms | 159.75 ms | -1.52528 | 9.9e-09 (10/59) |
-| `orbitRaisingMinTime` | 1 / 4 / 2 | 1.096 ms | 1.18 µs | 212.56 ms | 556.67 ms | 3.24807 | 9.3e-09 (10/59) |
-| `rlvEntry` | 1 / 6 / 2 | 0.026 ms | 115.02 µs | 107.16 ms | 2402.42 ms | -0.596276 | 8.9e-09 (32/212) |
-| `robotArm` | 1 / 6 / 3 | 0.015 ms | 1.15 µs | 8.56 ms | 985.64 ms | 9.14093 | ≈9.1e-08 (32/159) |
-| `tumorAntiAngiogenesis` | 1 / 3 / 1 | 0.014 ms | 0.99 µs | 17.35 ms | 702.30 ms | 7571.67 | ≈5.7e-09 (22/123) |
-| `darbySmoothAnalytic` | 1 / 1 / 1 | 0.020 ms | 0.69 µs | 5.97 ms | 20.77 ms | 2.61793 | 2.0e-09 (6/48) |
-| `dubinsMotivating` | 1 / 3 / 1 | 0.017 ms | 0.83 µs | 8.03 ms | 36.79 ms | 6.28319 | 1.9e-11 (10/70) |
-| `rlvEntryHeating` | 1 / 6 / 2 | 0.026 ms | 3.03 µs | 80.57 ms | 1896.21 ms | -0.559519 | 7.1e-09 (26/170) |
-| `freeFlyingRobot` | 1 / 6 / 4 | 0.023 ms | 1.40 µs | 30.56 ms | 4710.75 ms | 7.91014 | ≈8.1e-08 (103/461) |
-| `tuberculosisModel` | 1 / 6 / 2 | 1.348 ms | 1.57 µs | 96.72 ms | 3375.04 ms | 5152.07 | 9.4e-09 (16/112) |
+| `brachistochrone` | 1 / 3 / 1 | 0.160 ms | 0.95 µs | 8.78 ms | 50.81 ms | 0.81647 | 8.9e-13 (1/12) |
+| `brysonDenham` | 1 / 3 / 1 | 0.013 ms | 0.71 µs | 6.65 ms | 231.88 ms | 4 | 4.8e-11 (18/72) |
+| `brysonMaxrange` | 1 / 3 / 2 | 0.020 ms | 1.13 µs | 11.22 ms | 25.88 ms | -1.71231 | 2.4e-09 (5/35) |
+| `brysonMinimumClimb` | 1 / 4 / 1 | 0.016 ms | 2.21 µs | 28.75 ms | 4462.97 ms | 146.493 | ≈8.3e-08 (36/216) |
+| `catalystMixing` | 1 / 2 / 1 | 0.013 ms | 0.92 µs | 11.38 ms | 7823.42 ms | -0.0480609 | — singular arc |
+| `chemicalProcess` | 1 / 2 / 1 | 0.015 ms | 0.77 µs | 6.14 ms | 18.14 ms | 0.273952 | 2.5e-09 (5/41) |
+| `dynamicSoaring` | 1 / 6 / 2 | 0.031 ms | 2.16 µs | 37.00 ms | 3168.10 ms | 0.446095 | ≈2.6e-08 (37/213) |
+| `goddardRocket` | 3 / 9 / 3 | 0.038 ms | 1.14 µs | 18.52 ms | 44.51 ms | -18550.9 | 1.5e-09 (1/12) |
+| `hohmannTransfer` | 1 / 6 / 0 | 0.021 ms | 1.34 µs | 67.76 ms | 69.11 ms | 6692.96 | 6.6e-09 (1/12) |
+| `hyperSensitive` | 1 / 1 / 1 | 0.024 ms | 0.92 µs | 8.64 ms | 123.00 ms | 1.33081 | 6.8e-09 (56/266) |
+| `infHorizon` | 1 / 1 / 1 | 0.014 ms | 0.83 µs | 6.48 ms | 513.43 ms | 0.579958 | — estimator singular |
+| `launch` | 4 / 28 / 12 | 0.042 ms | 1.99 µs | 274.38 ms | 469.09 ms | -0.024978 | 5.3e-09 (3/18) |
+| `leeBioreactor` | 1 / 9 / 2 | 0.017 ms | 1.62 µs | 80.57 ms | 21686.08 ms | -6.15031 | ⚠1.4e-07 (29/182) |
+| `linearTangentSteering` | 1 / 4 / 2 | 0.016 ms | 0.91 µs | 10.94 ms | 27.69 ms | 0.554571 | 8.7e-09 (4/28) |
+| `minimumClimb` | 1 / 3 / 1 | 0.016 ms | 3.36 µs | 42.90 ms | 3268.65 ms | 171.071 | ≈7.2e-08 (38/216) |
+| `moonLander` | 1 / 2 / 1 | 0.014 ms | 0.83 µs | 4.63 ms | 98.10 ms | 8.7831 | ≈2.4e-09 (12/54) |
+| `orbitRaisingMaxRadius` | 1 / 4 / 2 | 0.017 ms | 1.54 µs | 26.71 ms | 169.03 ms | -1.52528 | 7.7e-09 (11/66) |
+| `orbitRaisingMinTime` | 1 / 4 / 2 | 0.016 ms | 1.28 µs | 64.43 ms | 418.66 ms | 3.24807 | 6.9e-09 (11/66) |
+| `rlvEntry` | 1 / 6 / 2 | 0.015 ms | 2.19 µs | 40.63 ms | 2640.86 ms | -0.596276 | 8.9e-09 (32/212) |
+| `robotArm` | 1 / 6 / 3 | 0.016 ms | 1.08 µs | 8.87 ms | 1039.39 ms | 9.14093 | ≈9.1e-08 (32/159) |
+| `tumorAntiAngiogenesis` | 1 / 3 / 1 | 0.014 ms | 0.97 µs | 17.93 ms | 757.29 ms | 7571.67 | ≈5.7e-09 (22/123) |
+| `darbySmoothAnalytic` | 1 / 1 / 1 | 0.022 ms | 0.66 µs | 6.16 ms | 21.34 ms | 2.61793 | 2.0e-09 (6/48) |
+| `dubinsMotivating` | 1 / 3 / 1 | 0.016 ms | 0.93 µs | 7.75 ms | 40.05 ms | 6.28319 | 1.9e-11 (10/70) |
+| `rlvEntryHeating` | 1 / 6 / 2 | 0.014 ms | 2.42 µs | 27.84 ms | 1641.54 ms | -0.559519 | 9.6e-09 (26/171) |
+| `freeFlyingRobot` | 1 / 6 / 4 | 0.023 ms | 1.37 µs | 32.41 ms | 5122.45 ms | 7.91014 | ≈8.1e-08 (103/461) |
+| `tuberculosisModel` | 1 / 6 / 2 | 0.021 ms | 1.68 µs | 82.88 ms | 3127.42 ms | 5152.07 | ≈8.3e-09 (19/118) |
 
 Two examples are flagged rather than scored. `catalystMixing` has a singular arc (the Hamiltonian is linear in the control, so the PMP does not determine it on part of the trajectory) and direct collocation can only approximate it with chattering bang-bang control; `infHorizon` uses the infinite-horizon map τ ∈ [-1,1) whose dt/dτ blows up at τ → 1 and defeats the integration-based error estimate although the solution itself is exact. Both are documented in examples_report.md.

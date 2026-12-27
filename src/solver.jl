@@ -12,7 +12,7 @@ using ..Problem: OCPProblem, PhaseGuess, validate_refinement
 using ..Sizes: PhaseSizes, get_sizes
 using ..Bounds: NLPBounds, get_bounds
 using ..Guess: get_guess
-using ..NLP: solve_nlp, NLPResult
+using ..NLP: solve_nlp, NLPResult, _validate_hessian, _validate_ipopt_options
 using ..Refine: refine_mesh, solution_error
 
 export solve, SolveResult
@@ -29,6 +29,7 @@ end
 
 function _default_mesh(prob::OCPProblem)
     np = length(prob.limits)
+    default_nodes = prob.mesh.max_nodes_per_interval
     nodesPerInterval = Vector{Vector{Int}}(undef, np)
     meshPoints       = Vector{Vector{Float64}}(undef, np)
     for i in 1:np
@@ -41,10 +42,10 @@ function _default_mesh(prob::OCPProblem)
             meshPoints[i]       = collect(range(-1.0, 1.0, length=length(L.nodesPerInterval) + 1))
         elseif !isempty(L.meshPoints)
             meshPoints[i]       = copy(L.meshPoints)
-            nodesPerInterval[i] = fill(20, length(L.meshPoints) - 1)
+            nodesPerInterval[i] = fill(default_nodes, length(L.meshPoints) - 1)
         else
             meshPoints[i]       = [-1.0, 1.0]
-            nodesPerInterval[i] = [20]
+            nodesPerInterval[i] = [default_nodes]
         end
     end
     return nodesPerInterval, meshPoints
@@ -53,10 +54,17 @@ end
 """
     res = solve(prob; tol=1e-8, max_iter=3000, verbose=false,
                 max_mesh_iter=nothing, initial_nodes=nothing, warm_start=nothing,
-                mesh_refinement=nothing)
+                mesh_refinement=nothing, hessian=:exact,
+                ipopt_options=NamedTuple())
 
 Solve the optimal control problem `prob` with hp-adaptive mesh refinement.
 This method extends `CommonSolve.solve`.
+
+`tol` is the NLP tolerance; mesh refinement uses `prob.mesh.tolerance`.
+`hessian` is `:exact` (default) or `:limited_memory`. Additional Ipopt options
+are passed as a `NamedTuple` via `ipopt_options`; `tol`, `max_iter`,
+`print_level`, `sb`, and `hessian_approximation` are managed by the dedicated
+keyword arguments and cannot be set there.
 
 The returned `costate` is the PMP multiplier λ for the minimization
 convention `H = L + λᵀf`, and `Hamiltonian` is that `H`.
@@ -67,7 +75,19 @@ function solve(prob::OCPProblem; tol::Float64=1e-8, max_iter::Int=3000,
                verbose::Bool=false, max_mesh_iter::Union{Nothing,Int}=nothing,
                initial_nodes::Union{Nothing,Int}=nothing,
                warm_start::Any=nothing,
-               mesh_refinement::Union{Nothing,Symbol}=nothing)
+               mesh_refinement::Union{Nothing,Symbol}=nothing,
+               hessian::Symbol=:exact,
+               ipopt_options::NamedTuple=NamedTuple())
+    isfinite(tol) && tol > 0 ||
+        throw(ArgumentError("solve: tol must be finite and positive; got $tol"))
+    max_iter >= 0 ||
+        throw(ArgumentError("solve: max_iter must be nonnegative; got $max_iter"))
+    (max_mesh_iter === nothing || max_mesh_iter >= 0) ||
+        throw(ArgumentError("solve: max_mesh_iter must be nonnegative; got $max_mesh_iter"))
+    (initial_nodes === nothing || initial_nodes >= 2) ||
+        throw(ArgumentError("solve: initial_nodes must be at least 2; got $initial_nodes"))
+    _validate_hessian(hessian)
+    _validate_ipopt_options(ipopt_options)
     nodesPerInterval, meshPoints = _default_mesh(prob)
     if initial_nodes !== nothing
         for i in eachindex(nodesPerInterval)
@@ -86,10 +106,13 @@ function solve(prob::OCPProblem; tol::Float64=1e-8, max_iter::Int=3000,
 
     ps     = get_sizes(cur_prob, nodesPerInterval, meshPoints)
     bounds = get_bounds(cur_prob, ps)
-    res    = _solve_with_ps(cur_prob, ps, bounds; tol=tol, max_iter=max_iter, verbose=verbose)
-    push!(history, (iter=igrid, nodes=copy(ps.nodes), intervals=length.(nodesPerInterval),
-                    npi=deepcopy(nodesPerInterval), mesh_points=deepcopy(meshPoints),
-                    status=res.status, cost=res.cost, maxerr=_mesh_maxerr(cur_prob, ps, res)))
+    mesh_start = time_ns()
+    res = _solve_with_ps(cur_prob, ps, bounds; tol=tol, max_iter=max_iter, verbose=verbose,
+                         hessian=hessian, ipopt_options=ipopt_options)
+    maxerr = _mesh_maxerr(cur_prob, ps, res)
+    elapsed_ms = (time_ns() - mesh_start) / 1e6
+    push!(history, _mesh_history_entry(igrid, ps, nodesPerInterval, meshPoints, res,
+                                       maxerr, elapsed_ms))
     mesh_converged = false
 
     while !mesh_converged && igrid <= meshIter
@@ -109,10 +132,14 @@ function solve(prob::OCPProblem; tol::Float64=1e-8, max_iter::Int=3000,
             end
             ps     = get_sizes(cur_prob, nodesPerInterval, meshPoints)
             bounds = get_bounds(cur_prob, ps)
-            res    = _solve_with_ps(cur_prob, ps, bounds; tol=tol, max_iter=max_iter, verbose=verbose)
-            push!(history, (iter=igrid, nodes=copy(ps.nodes), intervals=length.(nodesPerInterval),
-                            npi=deepcopy(nodesPerInterval), mesh_points=deepcopy(meshPoints),
-                            status=res.status, cost=res.cost, maxerr=_mesh_maxerr(cur_prob, ps, res)))
+            mesh_start = time_ns()
+            res = _solve_with_ps(cur_prob, ps, bounds; tol=tol, max_iter=max_iter,
+                                 verbose=verbose, hessian=hessian,
+                                 ipopt_options=ipopt_options)
+            maxerr = _mesh_maxerr(cur_prob, ps, res)
+            elapsed_ms = (time_ns() - mesh_start) / 1e6
+            push!(history, _mesh_history_entry(igrid, ps, nodesPerInterval, meshPoints,
+                                               res, maxerr, elapsed_ms))
         end
     end
 
@@ -120,10 +147,13 @@ function solve(prob::OCPProblem; tol::Float64=1e-8, max_iter::Int=3000,
 end
 
 function _solve_with_ps(prob::OCPProblem, ps::PhaseSizes, bounds::NLPBounds;
-                        tol::Float64, max_iter::Int, verbose::Bool)
+                        tol::Float64, max_iter::Int, verbose::Bool,
+                        hessian::Symbol=:exact,
+                        ipopt_options::NamedTuple=NamedTuple())
     x0  = get_guess(prob, ps)
     res = solve_nlp(prob, ps, bounds, x0; tol=tol, max_iter=max_iter,
-                    print_level=verbose ? 5 : 0)
+                    print_level=verbose ? 5 : 0, hessian=hessian,
+                    ipopt_options=ipopt_options)
     sol = _extract_solution(prob, ps, bounds, res)
     return SolveResult(res.status, res.objective, sol, res, NamedTuple[], 1, res.status == :optimal)
 end
@@ -145,10 +175,21 @@ function _prob_with_solution_guess(prob::OCPProblem, sol_or_res)
         limits      = prob.limits,
         guess       = new_guess,
         mesh        = prob.mesh,
-        derivatives = prob.derivatives,
         autoscale   = prob.autoscale,
         linkages    = prob.linkages,
     )
+end
+
+function _mesh_history_entry(iter, ps, nodesPerInterval, meshPoints, res,
+                             maxerr, elapsed_ms)
+    return (iter=iter, nodes=copy(ps.nodes), intervals=length.(nodesPerInterval),
+            npi=deepcopy(nodesPerInterval), mesh_points=deepcopy(meshPoints),
+            status=res.status, cost=res.cost, maxerr=maxerr,
+            iterations=res.nlp.iterations, elapsed_ms=elapsed_ms,
+            nlp_time_ms=res.nlp.solve_time_ms,
+            num_variables=res.nlp.num_variables,
+            num_constraints=res.nlp.num_constraints,
+            raw_status=res.nlp.raw_status)
 end
 
 function _mesh_maxerr(prob::OCPProblem, ps::PhaseSizes, res::SolveResult)
