@@ -52,6 +52,128 @@ struct NLPResult
     num_variables::Int
     num_constraints::Int
     solve_time_ms::Float64
+    multipliers::Union{Nothing,NamedTuple}  # grouped lower/upper duals, physical units
+end
+
+function _bound_duals(model, x_tilde, col_scale)
+    n = length(x_tilde)
+    lower = zeros(n)
+    upper = zeros(n)
+    @inbounds for k in 1:n
+        variable = x_tilde[k]
+        scale = col_scale[k]
+        if has_lower_bound(variable)
+            lower[k] = max(Float64(dual(LowerBoundRef(variable))) / scale, 0.0)
+        end
+        if has_upper_bound(variable)
+            upper[k] = max(-Float64(dual(UpperBoundRef(variable))) / scale, 0.0)
+        end
+    end
+    return lower, upper
+end
+
+function _interval_duals(model, constraint, scale::Real=1.0)
+    d = Float64(dual(constraint)) / scale
+    return max(d, 0.0), max(-d, 0.0)
+end
+
+function _extract_multipliers(model, ps::PhaseSizes, bounds::NLPBounds,
+                              x_tilde, col_scale, path_cons, path_scales,
+                              event_cons, event_scales, duration_lower_cons,
+                              duration_upper_cons, link_time_cons, link_cons)
+    np = ps.numphases
+    variable_lower, variable_upper = _bound_duals(model, x_tilde, col_scale)
+
+    state_lower = Vector{Matrix{Float64}}(undef, np)
+    state_upper = Vector{Matrix{Float64}}(undef, np)
+    control_lower = Vector{Matrix{Float64}}(undef, np)
+    control_upper = Vector{Matrix{Float64}}(undef, np)
+    path_lower = Vector{Matrix{Float64}}(undef, np)
+    path_upper = Vector{Matrix{Float64}}(undef, np)
+    time_lower = Vector{Vector{Float64}}(undef, np)
+    time_upper = Vector{Vector{Float64}}(undef, np)
+    parameter_lower = Vector{Vector{Float64}}(undef, np)
+    parameter_upper = Vector{Vector{Float64}}(undef, np)
+    event_lower = Vector{Vector{Float64}}(undef, np)
+    event_upper = Vector{Vector{Float64}}(undef, np)
+    duration_lower = zeros(np)
+    duration_upper = zeros(np)
+
+    for i in 1:np
+        idx = bounds.indices[i]
+        n = ps.nodes[i]
+        ns = ps.nstates[i]
+        nc = ps.ncontrols[i]
+        npar = ps.nparameters[i]
+        npath = ps.npaths[i]
+        nev = ps.nevents[i]
+
+        state_lower[i] = copy(reshape(variable_lower[idx.state], n + 1, ns))
+        state_upper[i] = copy(reshape(variable_upper[idx.state], n + 1, ns))
+        control_lower[i] = nc > 0 ? copy(reshape(variable_lower[idx.control], n, nc)) :
+                                     zeros(n, 0)
+        control_upper[i] = nc > 0 ? copy(reshape(variable_upper[idx.control], n, nc)) :
+                                     zeros(n, 0)
+        time_lower[i] = variable_lower[idx.time]
+        time_upper[i] = variable_upper[idx.time]
+        parameter_lower[i] = variable_lower[idx.parameter]
+        parameter_upper[i] = variable_upper[idx.parameter]
+
+        phase_path_lower = zeros(n, npath)
+        phase_path_upper = zeros(n, npath)
+        for j in 1:npath, k in 1:n
+            phase_path_lower[k, j], phase_path_upper[k, j] =
+                _interval_duals(model, path_cons[i][k, j], path_scales[i][j])
+        end
+        path_lower[i] = phase_path_lower
+        path_upper[i] = phase_path_upper
+
+        phase_event_lower = zeros(nev)
+        phase_event_upper = zeros(nev)
+        for j in 1:nev
+            phase_event_lower[j], phase_event_upper[j] =
+                _interval_duals(model, event_cons[i][j], event_scales[i][j])
+        end
+        event_lower[i] = phase_event_lower
+        event_upper[i] = phase_event_upper
+
+        if duration_lower_cons[i] !== nothing
+            duration_lower[i], _ =
+                _interval_duals(model, duration_lower_cons[i])
+        end
+        if duration_upper_cons[i] !== nothing
+            _, duration_upper[i] =
+                _interval_duals(model, duration_upper_cons[i])
+        end
+    end
+
+    link_time = zeros(ps.numlinkpairs)
+    link_lower = Vector{Vector{Float64}}(undef, ps.numlinkpairs)
+    link_upper = Vector{Vector{Float64}}(undef, ps.numlinkpairs)
+    for ipair in 1:ps.numlinkpairs
+        if link_time_cons[ipair] !== nothing
+            link_time[ipair] = Float64(dual(link_time_cons[ipair]))
+        end
+        count = length(link_cons[ipair])
+        lower = zeros(count)
+        upper = zeros(count)
+        for j in 1:count
+            lower[j], upper[j] = _interval_duals(model, link_cons[ipair][j])
+        end
+        link_lower[ipair] = lower
+        link_upper[ipair] = upper
+    end
+
+    return (
+        state=(lower=state_lower, upper=state_upper),
+        control=(lower=control_lower, upper=control_upper),
+        path=(lower=path_lower, upper=path_upper),
+        time=(lower=time_lower, upper=time_upper),
+        parameter=(lower=parameter_lower, upper=parameter_upper),
+        event=(lower=event_lower, upper=event_upper),
+        duration=(lower=duration_lower, upper=duration_upper),
+        linkage=(time=link_time, lower=link_lower, upper=link_upper),
+    )
 end
 
 """
@@ -219,6 +341,12 @@ end
     cost_expr = 0.0
     defect_cons   = Any[]
     defect_scales = Float64[]
+    path_cons     = Vector{Matrix{Any}}(undef, np)
+    path_scales   = Vector{Vector{Float64}}(undef, np)
+    event_cons    = Vector{Vector{Any}}(undef, np)
+    event_scales  = Vector{Vector{Float64}}(undef, np)
+    duration_lower_cons = Any[nothing for _ in 1:np]
+    duration_upper_cons = Any[nothing for _ in 1:np]
 
     for i in 1:np
         idx   = bounds.indices[i]
@@ -242,9 +370,9 @@ end
         tf_fixed = bounds.var_min[idx.time[2]] == bounds.var_max[idx.time[2]]
         if !(t0_fixed && tf_fixed)
             dmin = L.duration_min === nothing ? 0.0 : L.duration_min
-            @constraint(model, tf - t0 >= dmin)
+            duration_lower_cons[i] = @constraint(model, tf - t0 >= dmin)
             if L.duration_max !== nothing && isfinite(L.duration_max)
-                @constraint(model, tf - t0 <= L.duration_max)
+                duration_upper_cons[i] = @constraint(model, tf - t0 <= L.duration_max)
             end
         end
 
@@ -267,6 +395,8 @@ end
         end
 
         # 2. Path constraints (reuse dae_out[:, ns+1:ns+npath])
+        path_refs = Matrix{Any}(undef, n, npath)
+        psc_vec = ones(npath)
         if npath > 0
             # GPOPS-II: rows with zero bounds are scaled by the guess-trajectory gradient row-norm
             X0g = reshape(@view(x0[idx.state]), n + 1, ns)
@@ -279,15 +409,20 @@ end
                 hi  = L.path_max[j]
                 psc = psc_vec[j]
                 for k in 1:n
-                    @constraint(model, (lo / psc) <= (dae_out[k, ns + j] / psc) <= (hi / psc))
+                    path_refs[k, j] = @constraint(model,
+                        (lo / psc) <= (dae_out[k, ns + j] / psc) <= (hi / psc))
                 end
             end
         end
+        path_cons[i] = path_refs
+        path_scales[i] = psc_vec
 
         x0v = X[1, :]
         xfv = X[n + 1, :]
 
         # 3. Boundary event constraints
+        event_refs = Vector{Any}(undef, nev)
+        esc_vec = ones(nev)
         if nev > 0
             ev = prob.funcs.event((initial=(time=t0, state=x0v), terminal=(time=tf, state=xfv),
                                    parameter=p, phase=i))
@@ -301,9 +436,12 @@ end
                 lo  = L.event_min[j]
                 hi  = L.event_max[j]
                 esc = esc_vec[j]
-                @constraint(model, (lo / esc) <= (ev[j] / esc) <= (hi / esc))
+                event_refs[j] = @constraint(model,
+                    (lo / esc) <= (ev[j] / esc) <= (hi / esc))
             end
         end
+        event_cons[i] = event_refs
+        event_scales[i] = esc_vec
 
         # 4. Phase Mayer + Lagrange objective contribution
         Mayer, Lagrange = prob.funcs.cost((
@@ -314,6 +452,8 @@ end
     end
 
     # --- Multi-phase linkage constraints ---
+    link_time_cons = Any[nothing for _ in 1:ps.numlinkpairs]
+    link_cons = [Any[] for _ in 1:ps.numlinkpairs]
     for ipair in 1:ps.numlinkpairs
         lk = prob.linkages[ipair]
         lp = haskey(lk, :left_phase) ? lk.left_phase : lk.left.phase
@@ -324,7 +464,8 @@ end
         tf_l_fixed = bounds.var_min[idx_l.time[2]] == bounds.var_max[idx_l.time[2]]
         t0_r_fixed = bounds.var_min[idx_r.time[1]] == bounds.var_max[idx_r.time[1]]
         if !(tf_l_fixed && t0_r_fixed)
-            @constraint(model, x[idx_l.time[2]] - x[idx_r.time[1]] == 0.0)
+            link_time_cons[ipair] = @constraint(model,
+                x[idx_l.time[2]] - x[idx_r.time[1]] == 0.0)
         end
 
         if haskey(prob.funcs, :link) && prob.funcs.link !== nothing
@@ -340,7 +481,8 @@ end
             )
             lout = prob.funcs.link(sollink)
             for j in eachindex(lk.min)
-                @constraint(model, lk.min[j] <= lout[j] <= lk.max[j])
+                push!(link_cons[ipair],
+                      @constraint(model, lk.min[j] <= lout[j] <= lk.max[j]))
             end
         end
     end
@@ -355,12 +497,18 @@ end
     obj    = has_values(model) ? objective_value(model) : NaN
     iters  = try MOI.get(model, MOI.BarrierIterations()) catch; -1 end
     viol   = _constraint_violation(prob, ps, bounds, xval)
-    mult_g = has_duals(model) ? [dual(defect_cons[k]) / defect_scales[k] for k in eachindex(defect_cons)] : Float64[]
+    dual_available = has_duals(model)
+    mult_g = dual_available ? [dual(defect_cons[k]) / defect_scales[k] for k in eachindex(defect_cons)] : Float64[]
+    multipliers = dual_available ?
+        _extract_multipliers(model, ps, bounds, x_tilde, col_scale,
+                             path_cons, path_scales, event_cons, event_scales,
+                             duration_lower_cons, duration_upper_cons,
+                             link_time_cons, link_cons) : nothing
     num_constraints = JuMP.num_constraints(model; count_variable_in_set_constraints=false)
 
     return NLPResult(status, obj, xval, mult_g, iters, viol,
                      string(termination_status(model)), bounds.numvars,
-                     num_constraints, solve_time_ms)
+                     num_constraints, solve_time_ms, multipliers)
 end
 
 function _map_status(ts)
