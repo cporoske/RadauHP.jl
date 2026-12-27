@@ -44,6 +44,7 @@ res = solve(OCPProblem(name = "brachistochrone", funcs = (dae = dae, cost = cost
 
 res.cost          # 0.81646990  (analytic cycloid)
 res.solution[1]   # .time .state .control .costate .Hamiltonian
+res.multipliers   # per-phase bound and constraint multipliers
 res.mesh_history  # one entry per refinement iteration
 ```
 
@@ -83,6 +84,36 @@ $\lambda_{N+1}=D_{:,N+1}^{\mathsf T}\mu$. `res.solution[i].Hamiltonian` is the
 corresponding $H=L+\lambda^{\mathsf T}f$; Mayer terms enter the boundary and
 free-final-time transversality conditions rather than the running value of $H$.
 
+## Constraint multipliers
+
+`res.multipliers` (also available as `res.nlp.multipliers`) contains the remaining
+NLP multipliers in physical variable units. Lower and upper multipliers are
+nonnegative and are reported separately:
+
+| Field | Per-phase shape | Meaning |
+|---|---|---|
+| `state.lower`, `state.upper` | `(n+1) × nstates` | state variable bounds, including initial and terminal bounds |
+| `control.lower`, `control.upper` | `n × ncontrols` | LGR control bounds; the extrapolated terminal control is not an NLP variable |
+| `path.lower`, `path.upper` | `n × npaths` | lower/upper path constraints |
+| `time.lower`, `time.upper` | `2` | `t0` and `tf` bounds |
+| `parameter.lower`, `parameter.upper` | `nparameters` | static parameter bounds |
+| `event.lower`, `event.upper` | `nevents` | initial/terminal event constraints |
+| `duration.lower`, `duration.upper` | scalar | phase duration constraints (`0` when no such constraint exists) |
+| `linkage.time` | one scalar per linkage pair | signed equality multiplier for the phase time link |
+| `linkage.lower`, `linkage.upper` | vectors, one per linkage pair | link-function constraint bounds |
+
+For a bounded quantity $g$ with $g_{\min}\le g\le g_{\max}$, let
+$p_{\mathrm{lower}}, p_{\mathrm{upper}}\ge 0$ be the exported multipliers. They
+enter stationarity with negative sign on the lower active constraint and positive
+sign on the upper active constraint; the signed net multiplier is
+$p_{\mathrm{upper}}-p_{\mathrm{lower}}$ and the unnormalised JuMP dual is
+$p_{\mathrm{lower}}-p_{\mathrm{upper}}$. If $g_{\min}=g_{\max}$, the split
+between the two nonnegative multipliers is not unique; the signed net is the
+meaningful quantity. For equalities, `event.lower - event.upper` and
+`linkage.lower - linkage.upper` are therefore signed multipliers. The defect
+multipliers remain available as `res.nlp.mult_g`; state costates remain in
+`res.solution[i].costate`.
+
 ## Features
 
 - **Multiple phases** with state/time linkages, path and event constraints, static
@@ -93,6 +124,8 @@ free-final-time transversality conditions rather than the running value of $H$.
   loaded alongside other optimal-control solvers without an ambiguous `solve`.
 - **Costate recovery** via the transformed adjoint system; the Hamiltonian is
   available at every node for optimality checks.
+- **Structured KKT multipliers** for state, control, path, time, parameter,
+  event, duration, and linkage constraints via `res.multipliers`.
 - **Seven interchangeable mesh-refinement strategies**, selected by
   `MeshOptions(refinement = ...)`, all sharing one error estimator. Default is
   `:hp_curvature_uniform` (Darby 2011). `:hp_legendre_decay_uniform`

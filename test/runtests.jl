@@ -38,6 +38,7 @@ for (_, fname, _) in EXAMPLE_FILES
 end
 
 include("pmp.jl")
+include("multipliers.jl")
 
 @testset "Mesh refinement options" begin
     refinements = RadauHP.Problem.MESH_REFINEMENT_METHODS

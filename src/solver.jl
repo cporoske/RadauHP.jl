@@ -25,6 +25,7 @@ struct SolveResult
     mesh_history::Vector{NamedTuple}
     num_meshes::Int
     converged::Bool
+    multipliers::Union{Nothing,NamedTuple}
 end
 
 function _default_mesh(prob::OCPProblem)
@@ -143,7 +144,8 @@ function solve(prob::OCPProblem; tol::Float64=1e-8, max_iter::Int=3000,
         end
     end
 
-    return SolveResult(res.status, res.cost, res.solution, res.nlp, history, igrid, mesh_converged)
+    return SolveResult(res.status, res.cost, res.solution, res.nlp, history,
+                       igrid, mesh_converged, res.multipliers)
 end
 
 function _solve_with_ps(prob::OCPProblem, ps::PhaseSizes, bounds::NLPBounds;
@@ -155,7 +157,8 @@ function _solve_with_ps(prob::OCPProblem, ps::PhaseSizes, bounds::NLPBounds;
                     print_level=verbose ? 5 : 0, hessian=hessian,
                     ipopt_options=ipopt_options)
     sol = _extract_solution(prob, ps, bounds, res)
-    return SolveResult(res.status, res.objective, sol, res, NamedTuple[], 1, res.status == :optimal)
+    return SolveResult(res.status, res.objective, sol, res, NamedTuple[], 1,
+                       res.status == :optimal, res.multipliers)
 end
 
 function _prob_with_solution_guess(prob::OCPProblem, sol_or_res)
