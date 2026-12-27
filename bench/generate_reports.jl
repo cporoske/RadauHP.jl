@@ -90,6 +90,7 @@ for (key, fname, modsym, desc, ref_note) in EXAMPLES_REGISTRY
                          max_refinements=10,
                          min_nodes_per_interval=prob.mesh.min_nodes_per_interval,
                          max_nodes_per_interval=prob.mesh.max_nodes_per_interval,
+                         initial_nodes_per_interval=prob.mesh.initial_nodes_per_interval,
                          split_factor=prob.mesh.split_factor,
                          ratio_threshold=prob.mesh.ratio_threshold,
                          legendre_control_decay=prob.mesh.legendre_control_decay))
