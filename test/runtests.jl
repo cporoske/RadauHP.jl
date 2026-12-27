@@ -47,6 +47,8 @@ include("multipliers.jl")
         @test MeshOptions(refinement=refinement).refinement === refinement
     end
     @test MeshOptions().refinement === :hp_curvature_uniform
+    @test MeshOptions().tolerance == 1e-6
+    @test MeshOptions().initial_nodes_per_interval == 5
     @test_throws ArgumentError MeshOptions(refinement=:not_a_refinement_strategy)
     @test_throws ArgumentError MeshOptions(tolerance=0.0)
     @test_throws ArgumentError MeshOptions(tolerance=NaN)
@@ -54,6 +56,8 @@ include("multipliers.jl")
     @test_throws ArgumentError MeshOptions(min_nodes_per_interval=1)
     @test_throws ArgumentError MeshOptions(min_nodes_per_interval=10,
                                            max_nodes_per_interval=9)
+    @test_throws ArgumentError MeshOptions(initial_nodes_per_interval=3)
+    @test_throws ArgumentError MeshOptions(initial_nodes_per_interval=13)
     @test_throws ArgumentError MeshOptions(split_factor=0.0)
     @test_throws ArgumentError MeshOptions(ratio_threshold=-1.0)
 end
@@ -61,7 +65,7 @@ end
 @testset "Solver configuration and diagnostics" begin
     prob = Brachistochrone.build()
     nodes_per_interval, _ = RadauHP.Solver._default_mesh(prob)
-    @test nodes_per_interval == [[prob.mesh.max_nodes_per_interval]]
+    @test nodes_per_interval == [[prob.mesh.initial_nodes_per_interval]]
 
     @test_throws ArgumentError solve(prob; tol=0.0, max_mesh_iter=0)
     @test_throws ArgumentError solve(prob; max_iter=-1, max_mesh_iter=0)

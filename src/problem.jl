@@ -14,8 +14,9 @@ export OCPProblem, PhaseLimits, PhaseGuess, MeshOptions, default_mesh,
        ocp_ifelse_lt, ocp_ifelse_ge
 
 """
-    MeshOptions(; tolerance=1e-3, max_refinements=10,
+    MeshOptions(; tolerance=1e-6, max_refinements=10,
                   min_nodes_per_interval=4, max_nodes_per_interval=12,
+                  initial_nodes_per_interval=5,
                   split_factor=1.2, refinement=:hp_curvature_uniform,
                   ratio_threshold=2.0, legendre_control_decay=true)
 
@@ -40,14 +41,16 @@ hp-adaptive mesh refinement options. Canonical `refinement` strategies:
 Unknown strategy names throw `ArgumentError`.
 
 When a phase supplies no initial mesh, the solver starts with one interval and
-`max_nodes_per_interval` LGR nodes. An explicit `solve(...; initial_nodes=...)`
-overrides that default.
+`initial_nodes_per_interval` (default 5) LGR nodes. This is intentionally below
+`max_nodes_per_interval`, leaving room for p-refinement. An explicit
+`solve(...; initial_nodes=...)` overrides that default.
 """
 struct MeshOptions
     tolerance::Float64
     max_refinements::Int
     min_nodes_per_interval::Int
     max_nodes_per_interval::Int
+    initial_nodes_per_interval::Int
     split_factor::Float64
     refinement::Symbol
     ratio_threshold::Float64
@@ -75,14 +78,16 @@ function validate_refinement(refinement::Symbol)
     return refinement
 end
 
-function MeshOptions(; tolerance=1e-3, max_refinements=10,
+function MeshOptions(; tolerance=1e-6, max_refinements=10,
                      min_nodes_per_interval=4, max_nodes_per_interval=12,
+                     initial_nodes_per_interval=5,
                      split_factor=1.2, refinement=:hp_curvature_uniform,
                      ratio_threshold=2.0, legendre_control_decay=true)
     tolerance = Float64(tolerance)
     max_refinements = Int(max_refinements)
     min_nodes_per_interval = Int(min_nodes_per_interval)
     max_nodes_per_interval = Int(max_nodes_per_interval)
+    initial_nodes_per_interval = Int(initial_nodes_per_interval)
     split_factor = Float64(split_factor)
     ratio_threshold = Float64(ratio_threshold)
     isfinite(tolerance) && tolerance > 0 ||
@@ -94,6 +99,10 @@ function MeshOptions(; tolerance=1e-3, max_refinements=10,
     max_nodes_per_interval >= min_nodes_per_interval ||
         throw(ArgumentError("MeshOptions.max_nodes_per_interval must be at least min_nodes_per_interval " *
                             "($min_nodes_per_interval); got $max_nodes_per_interval"))
+    min_nodes_per_interval <= initial_nodes_per_interval <= max_nodes_per_interval ||
+        throw(ArgumentError("MeshOptions.initial_nodes_per_interval must lie between " *
+                            "min_nodes_per_interval ($min_nodes_per_interval) and " *
+                            "max_nodes_per_interval ($max_nodes_per_interval); got $initial_nodes_per_interval"))
     isfinite(split_factor) && split_factor > 0 ||
         throw(ArgumentError("MeshOptions.split_factor must be finite and positive; got $split_factor"))
     isfinite(ratio_threshold) && ratio_threshold > 0 ||
@@ -101,7 +110,7 @@ function MeshOptions(; tolerance=1e-3, max_refinements=10,
     refinement = validate_refinement(refinement)
     return MeshOptions(tolerance, max_refinements,
                        min_nodes_per_interval, max_nodes_per_interval,
-                       split_factor, refinement, ratio_threshold,
+                       initial_nodes_per_interval, split_factor, refinement, ratio_threshold,
                        Bool(legendre_control_decay))
 end
 

@@ -30,7 +30,7 @@ end
 
 function _default_mesh(prob::OCPProblem)
     np = length(prob.limits)
-    default_nodes = prob.mesh.max_nodes_per_interval
+    default_nodes = prob.mesh.initial_nodes_per_interval
     nodesPerInterval = Vector{Vector{Int}}(undef, np)
     meshPoints       = Vector{Vector{Float64}}(undef, np)
     for i in 1:np
